@@ -134,3 +134,15 @@ public:
     std::string nodeName; // Name of the node ex: "Castle"
     std::vector<Statement*> body; // The statements inside the node block
 };
+
+class PrintStatement : public Statement {
+public:
+    Expression* value; // What gets printed
+};
+
+class ReadExpression : public Expression {
+public:
+    Expression* optVar = nullptr; // Optional argument so read(x) instead of x = read()
+};
+
+class BreakStatement : public Statement {};

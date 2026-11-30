@@ -28,10 +28,13 @@ private:
     FunctionDeclaration* parseFunctionDeclaration();
     ForLoop* parseForLoop();
     AssignmentStatement* parseAssignment();
+    PrintStatement* parsePrintStatement();
+    BreakStatement* parseBreakStatement();
 
     //Swine Specific Parsing
     NodeDeclaration* parseNodeDeclaration(); // Ex: Node Castle { ... }
     OptionSetStatement* parseOptionSet(); // Ex: OptionSet { Option(...) -> Goto ...}
+    Expression* parseReadExpression(); // Ex: read() or read(x)
 
     //Expressions Parsing
     Expression* parseExpression();
