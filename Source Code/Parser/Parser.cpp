@@ -25,6 +25,14 @@ Token Parser::peek() {
     return tokens[currentIndex];
 }
 
+Token Parser::peekNext() {
+    if (currentIndex + 1 >= tokens.size()){
+        SourceLocation dummyLoc = {0,0,0};
+        return Token(TokenType::EndFileMarker, "EOF", dummyLoc);
+    }
+    return tokens[currentIndex + 1];
+}
+
 Token Parser::advance() {
     if (!isAtEnd()) {
         currentIndex++;
@@ -55,7 +63,19 @@ Statement* Parser::parseStatement() {
             return parseWhileLoop();
         }
         else if (peek().value == "variable" || peek().value == "constant") {
+            if (peekNext().value == "array") { // check if array
+                return parseArrayDeclaration();
+            }
             return parseVariableDeclaration();
+        }
+        else if (peek().value == "if"){
+            return parseIfStatement();
+        }
+        else if (peek().value == "print"){
+            return parsePrintStatement();
+        }
+        else if (peek().value == "break"){
+            return parseBreakStatement();
         }
     }
 
@@ -142,6 +162,128 @@ AssignmentStatement* Parser::parseAssignment() {
     return asign;
 }
 
+IfStatement* Parser::parseIfStatement(){
+    IfStatement* stmt = new IfStatement();
+
+    // Consume 'if' keyword
+    match(TokenType::Keyword);
+    // Consume (
+    match(TokenType::Parentheses);
+    // Get condition
+    stmt->condition = parseExpression();
+    // Consume )
+    match(TokenType::Parentheses);
+
+    //consume {
+    match(TokenType::Parentheses);
+
+    // add to then branches
+    while (!isAtEnd() && peek().value != "}"){
+        stmt->thenBranch.push_back(parseStatement());
+    }
+    //consume }
+    match(TokenType::Parentheses);
+
+    // check for else
+    if (!isAtEnd() && peek().type == TokenType::Keyword && peek().value == "else") {
+        //consume else
+        advance();
+        // else if
+        if (!isAtEnd() && peek().type == TokenType::Keyword && peek().value == "if"){
+            stmt->elseBranch.push_back(parseIfStatement());
+        } else {
+            // Standard else block
+            //Consume {
+            match(TokenType::Parentheses);
+            while (!isAtEnd() && peek().value != "}"){
+                stmt->elseBranch.push_back(parseStatement());
+            }
+            //consume }
+            match(TokenType::Parentheses);
+        }
+    }
+    return stmt;
+}
+
+PrintStatement* Parser::parsePrintStatement(){
+    PrintStatement* stmt = new PrintStatement();
+    //consume print
+    match(TokenType::Keyword);
+    //consume (
+    match(TokenType::Parentheses);
+    // get what gets printed
+    stmt->value = parseExpression();
+    //consume )
+    match(TokenType::Parentheses);
+    //consume ;
+    match(TokenType::Semicolon);
+    return stmt;
+}
+
+BreakStatement* Parser::parseBreakStatement() {
+    BreakStatement* stmt = new BreakStatement();
+    //consume break
+    match(TokenType::Keyword);
+    //consume ;
+    match(TokenType::Semicolon);
+    return stmt;
+}
+
+Expression* Parser::parseReadExpression() {
+    ReadExpression* expr = new ReadExpression();
+    //consume read
+    match(TokenType::Keyword);
+    //consume (
+    match(TokenType::Parentheses);
+    
+    // Check for agument inside read
+    if (peek().value != ")") {
+        expr->optVar = parseExpression();
+    }
+    //consume )
+    match(TokenType::Parentheses);
+    return expr;
+}
+
+ArrayDeclaration* Parser::parseArrayDeclaration() {
+    ArrayDeclaration* decl = new ArrayDeclaration();
+    //consume variable
+    match(TokenType::Keyword);
+    //consume array
+    match(TokenType::Keyword);
+    //get type of array
+    decl->varType = peek().value;
+    match(TokenType::VarType); // type, ex number
+    //get identifier
+    decl->identifier = peek().value;
+    match(TokenType::VarName);
+    //consume [
+    match(TokenType::Parentheses);
+    //get size
+    decl->size = parseExpression();
+    //consume ]
+    match(TokenType::Parentheses);
+
+    //handle if it is initialized inline: arr[3] = [1, 2, 3];
+    if (peek().type == TokenType::Assign) {
+        //consume =
+        match(TokenType::Assign);
+        //consume [
+        match(TokenType::Parentheses);
+        // loop through all elements
+        while (!isAtEnd() && peek().value != "]") {
+            //get elements
+            decl->elements.push_back(parseExpression());
+            //Consume commas
+            if (peek().value == ",") advance(); 
+        }
+        match(TokenType::Parentheses); // ']'
+    }
+    
+    match(TokenType::Semicolon); // ';'
+    return decl;
+}
+
 Program* Parser::parseProgram() {
     Program* program = new Program();
 
@@ -208,6 +350,8 @@ Expression* Parser::parseArithmetic() {
     return leftNode;
 }
 
+
+
 Expression* Parser::parsePrimary() {
     Token current = peek();
 
@@ -223,12 +367,30 @@ Expression* Parser::parsePrimary() {
         return expr;
     }
 
-    // Handle variable names (Identifiers) "x"
-    if (current.type == TokenType::VarName) {
-        IdentifierExpression* expr = new IdentifierExpression();
-        expr->name = current.value; // Ex: "x"
+    //Handle read
+    if (current.type == TokenType::Keyword && current.value == "read"){
+        return parseReadExpression();
+    }
 
-        advance(); // Consume the variable name
+    // Handle identifiers (variables and array access)
+    if (current.type == TokenType::VarName) {
+        std::string varName = current.value;
+        advance(); 
+
+        // If a bracket after we know its array access
+        if (!isAtEnd() && peek().value == "[") {
+            ArrayAccessExpression* arrExpr = new ArrayAccessExpression();
+            arrExpr->arrayName = varName;
+            
+            match(TokenType::Parentheses); // Consume '['
+            arrExpr->index = parseExpression(); // Get the index
+            match(TokenType::Parentheses); // Consume ']'
+            return arrExpr;
+        }
+
+        // Standard variable otherwise
+        IdentifierExpression* expr = new IdentifierExpression();
+        expr->name = varName;
         return expr;
     }
 
@@ -296,6 +458,51 @@ std::string Parser::PrintTree(ASTNode* node) {
     // Check if node is an IdentifierExpression
     else if (IdentifierExpression* idExpr = dynamic_cast<IdentifierExpression*>(node)) {
         output << "IdentifierExpression (" << idExpr->name << ")\n";
+    }
+    else if (IfStatement* ifStmt = dynamic_cast<IfStatement*>(node)) {
+        output << "└── IfStatement\n";
+        output << "    ├── Condition: \n        " << PrintTree(ifStmt->condition) << "\n";
+        output << "    ├── ThenBranch: \n";
+        for (Statement* stmt : ifStmt->thenBranch) {
+            output << "        " << PrintTree(stmt);
+        }
+        if (!ifStmt->elseBranch.empty()) {
+            output << "    └── ElseBranch: \n";
+            for (Statement* stmt : ifStmt->elseBranch) {
+                output << "        " << PrintTree(stmt);
+            }
+        }
+    }
+    else if (PrintStatement* printStmt = dynamic_cast<PrintStatement*>(node)) {
+        output << "└── PrintStatement\n";
+        output << "    └── Value: " << PrintTree(printStmt->value) << "\n";
+    }
+    else if (ReadExpression* readExpr = dynamic_cast<ReadExpression*>(node)) {
+        output << "ReadExpression\n";
+        if (readExpr->optVar) {
+            output << "    └── Argument: " << PrintTree(readExpr->optVar);
+        }
+    }
+    else if (BreakStatement* breakStmt = dynamic_cast<BreakStatement*>(node)) {
+        output << "└── BreakStatement\n";
+    }
+    else if (ArrayDeclaration* arrDecl = dynamic_cast<ArrayDeclaration*>(node)) {
+        output << "└── ArrayDeclaration\n";
+        output << "    ├── Type: " << arrDecl->varType << "\n";
+        output << "    ├── Identifier: " << arrDecl->identifier << "\n";
+        output << "    ├── Size: " << PrintTree(arrDecl->size) << "\n";
+        
+        if (!arrDecl->elements.empty()) {
+            output << "    └── Elements: \n";
+            for (Expression* expr : arrDecl->elements) {
+                output << "        " << PrintTree(expr) << "\n";
+            }
+        }
+    }
+    else if (ArrayAccessExpression* arrAccess = dynamic_cast<ArrayAccessExpression*>(node)) {
+        output << "ArrayAccessExpression\n";
+        output << "        ├── ArrayName: " << arrAccess->arrayName << "\n";
+        output << "        └── Index: " << PrintTree(arrAccess->index);
     }
     return output.str();
 }
