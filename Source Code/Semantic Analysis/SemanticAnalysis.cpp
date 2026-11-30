@@ -117,6 +117,39 @@ bool bExpCheck(BinaryExpression* b, std::stack<std::unordered_map<std::string, s
 }
 
 
+
+
+bool bIntCheck(BinaryExpression* b, std::stack<std::unordered_map<std::string, std::string>> scope) {
+    //function assumes variables line up, checking to see if binary expression variables are all Integers
+    TokenType lTType;
+    std::string lType;
+
+    //getting left side type, we only need one side as all variables are the same
+    if(LiteralExpression* l = dynamic_cast<LiteralExpression*>(b->left)){
+        lTType = l-> type;
+    }
+    else if(IdentifierExpression* l = dynamic_cast<IdentifierExpression*>(b->left)){
+        std::unordered_map<std::string, std::string> sMap = scope.top();
+        lType = sMap[l->name];
+    }
+    else if(BinaryExpression* l = dynamic_cast<BinaryExpression*>(b->left)){
+        if(bIntCheck(l, scope)) {} else {return false;}
+    }
+
+    //comparing types
+    if(lTType == TokenType::UNKNOWN) //assuming UNKNOWN is empty
+    {
+        if(lType == "Integer") {return true;}
+    }
+    else
+    {
+        if(lTType == TokenType::Integer) {return true;}
+    }
+
+    return false;    
+}
+
+
 bool variableDec(VariableDeclaration* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
     std::string decT = node->varType;
     std::string name = node->identifier;
@@ -271,12 +304,15 @@ bool ArrayDec(ArrayDeclaration* node, SemAnalysis sA, std::stack<std::unordered_
     }
     else if(BinaryExpression* bE = dynamic_cast<BinaryExpression*>(node->size))
     {
-        if(!bExpCheck(bE, scope)) {   //put variables, comparing if they are all integers
+        if(!bExpCheck(bE, scope)) {   //comparing that varialbes match
             sA.isFalse();
             return sA.Analysis();
         }
 
-        //LOOK AT LATER, HAVE TO LOOK TO SEE IF ONE SIDE HAS INTEGER TYPE
+        if(!bIntCheck(bE, scope)) {   //comparing that one side of variables are Integers
+            sA.isFalse();
+            return sA.Analysis();
+        }
     }
     //WRITE THIS LATER
     // else if(FunctionCallExpression* lE = dynamic_cast<FunctionCallExpression*>(node->size))
@@ -295,9 +331,9 @@ bool ArrayDec(ArrayDeclaration* node, SemAnalysis sA, std::stack<std::unordered_
     }
     
     //checking vector of ArrayAccessExpression
-    for(int i = 0; i < node->elements.size();i++){
-        //Expression* e = node->elements.top();
-        if(LiteralExpression* lE = dynamic_cast<LiteralExpression*>(node->size))
+    std::vector<Expression*> e = node->elements;
+    for(int i = 0; i < e.size();i++){
+        if(LiteralExpression* lE = dynamic_cast<LiteralExpression*>(e[i]))
         {
             TokenType type = lE->type;
             
@@ -306,7 +342,7 @@ bool ArrayDec(ArrayDeclaration* node, SemAnalysis sA, std::stack<std::unordered_
                 return sA.Analysis();
             }
         }
-        else if(IdentifierExpression* iE = dynamic_cast<IdentifierExpression*>(node->size))
+        else if(IdentifierExpression* iE = dynamic_cast<IdentifierExpression*>(e[i]))
         {
             if(scope.empty())
             {
@@ -332,14 +368,17 @@ bool ArrayDec(ArrayDeclaration* node, SemAnalysis sA, std::stack<std::unordered_
                 }
             }
         }
-        else if(BinaryExpression* bE = dynamic_cast<BinaryExpression*>(node->size))
+        else if(BinaryExpression* bE = dynamic_cast<BinaryExpression*>(e[i]))
         {
-            if(!bExpCheck(bE, scope)) {   //put variables, comparing if they are all integers
+            if(!bExpCheck(bE, scope)) {   //comparing that variables match
                 sA.isFalse();
                 return sA.Analysis();
             }
 
-            //LOOK AT LATER, HAVE TO LOOK TO SEE IF ONE SIDE HAS INTEGER TYPE
+            if(!bIntCheck(bE, scope)) {   //comparing that one side of variables are Integers
+            sA.isFalse();
+            return sA.Analysis();
+            }
         }
     }
 
@@ -359,6 +398,8 @@ bool ArrayDec(ArrayDeclaration* node, SemAnalysis sA, std::stack<std::unordered_
         }
         sMap[name] = decT;
     }
+
+    return sA.Analysis();
 }
 
 bool FunctionDec(FunctionDeclaration* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
