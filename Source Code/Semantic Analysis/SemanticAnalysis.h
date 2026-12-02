@@ -21,7 +21,7 @@ class SemAnalysis {
             fMessage = "Semantic Analysis Error!";
         }
 
-        bool Analysis(){ return Analysis;}
+        bool Analysis(){ return analysis;}
 
         std::stack<std::unordered_map<std::string, std::string>> Sc() {
             return Scope;

@@ -1,5 +1,80 @@
 #include "SemanticAnalysis.h";
 
+//Test Stuff
+bool SemTests(std::vector<Statement*> node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope){
+    bool check;
+
+    for(int i = 0; i < node.size();i++)
+    {
+        Statement* s = node.at(i);
+        if(VariableDeclaration* vD = dynamic_cast<VariableDeclaration*>(s))
+        {
+            check = variableDec(vD, sA, scope);
+        }
+        else if(IfStatement* iS = dynamic_cast<IfStatement*>(s))
+        {
+            check = ifState(iS, sA, scope);
+        }
+        else if(WhileLoop* wL = dynamic_cast<WhileLoop*>(s))
+        {
+            check = whileLp(wL, sA, scope);
+        }
+        /*
+        else if(PrintStatement* pS = dynamic_cast<PrintStatement*>(s))
+        {
+            check = printState(pS, sA, scope);
+        }
+        */
+        /*
+        else if(BreakStatement* br = dynamic_cast<BreakStatement*>(s))
+        {
+            check = true;
+        }
+        */
+        else if(GotoStatement* gTS = dynamic_cast<GotoStatement*>(s))
+        {
+            check = GotoState(gTS, sA, scope);
+        }
+        else if(OptionStatement* oS = dynamic_cast<OptionStatement*>(s))
+        {
+            check = optionState(oS, sA, scope);
+        }
+        else if(OptionSetStatement* oSS = dynamic_cast<OptionSetStatement*>(s))
+        {
+            check = optionSetState(oSS, sA, scope);
+        }
+        else if(NodeDeclaration* nD = dynamic_cast<NodeDeclaration*>(s))
+        {
+            check = nodeDec(nD, sA, scope);
+        }
+    }
+
+    return check;
+}
+
+
+
+bool runSemTests(Program* node) {
+    SemAnalysis sA = SemAnalysis(node);
+    std::stack<std::unordered_map<std::string, std::string>> S = sA.Sc();
+    std::vector<Statement*> nv = node->declarations;
+
+    return SemTests(nv, sA, S);
+}
+
+//final output the ASTNode tree and a symbol table (vectors)
+SemAnalysis SemanticAnalaysis(Program* node) {
+    SemAnalysis sA = SemAnalysis(node);
+    std::stack<std::unordered_map<std::string, std::string>> S = sA.Sc();
+    std::vector<Statement*> nv = node->declarations;
+
+    SemTests(nv, sA, S);
+
+    return sA;
+}
+
+//Everything in SemTests
+
 bool compareTType(std::string dT, TokenType aT) {
     if(dT == "number") {
         if(aT != TokenType::Integer) {
@@ -382,7 +457,7 @@ bool ArrayDec(ArrayDeclaration* node, SemAnalysis sA, std::stack<std::unordered_
         }
     }
 
-    //LOOK AT LATER, EVENTUALLY MAKE FUNCTION FOR THIS
+
     if(scope.empty())
     {
         std::unordered_map<std::string, std::string> sMap;
@@ -403,7 +478,16 @@ bool ArrayDec(ArrayDeclaration* node, SemAnalysis sA, std::stack<std::unordered_
 }
 
 bool FunctionDec(FunctionDeclaration* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
+    std::string decT = node->returnType;
+    std::string name = node->name;
+    std::vector<std::pair<std::string, std::string>> params = node->parameters;
+    std::vector<Statement*> b = node->body;
 
+    std::unordered_map<std::string, std::string> sMap;
+    sMap.insert(params.begin(), params.end());
+    scope.push(sMap);
+
+    return SemTests(b, sA, scope);
 }
 
 bool forL(ForLoop* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
@@ -413,6 +497,13 @@ bool forL(ForLoop* node, SemAnalysis sA, std::stack<std::unordered_map<std::stri
 bool AssignState(AssignmentStatement* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
     
 }
+
+/*
+bool printState(PrintStatement* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
+    
+}
+
+*/
 
 // ---Swine Specific---
 bool GotoState(GotoStatement* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
@@ -429,65 +520,4 @@ bool optionSetState(OptionSetStatement* node, SemAnalysis sA, std::stack<std::un
 
 bool nodeDec(NodeDeclaration* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
     
-}
-
-
-bool SemTests(std::vector<Statement*> node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope){
-    bool check;
-
-    for(int i = 0; i < node.size();i++)
-    {
-        Statement* s = node.at(i);
-        if(VariableDeclaration* vD = dynamic_cast<VariableDeclaration*>(s))
-        {
-            check = variableDec(vD, sA, scope);
-        }
-        else if(IfStatement* iS = dynamic_cast<IfStatement*>(s))
-        {
-            check = ifState(iS, sA, scope);
-        }
-        else if(WhileLoop* wL = dynamic_cast<WhileLoop*>(s))
-        {
-            check = whileLp(wL, sA, scope);
-        }
-        else if(GotoStatement* gTS = dynamic_cast<GotoStatement*>(s))
-        {
-            check = GotoState(gTS, sA, scope);
-        }
-        else if(OptionStatement* oS = dynamic_cast<OptionStatement*>(s))
-        {
-            check = optionState(oS, sA, scope);
-        }
-        else if(OptionSetStatement* oSS = dynamic_cast<OptionSetStatement*>(s))
-        {
-            check = optionSetState(oSS, sA, scope);
-        }
-        else if(NodeDeclaration* nD = dynamic_cast<NodeDeclaration*>(s))
-        {
-            check = nodeDec(nD, sA, scope);
-        }
-    }
-
-    return check;
-}
-
-
-
-bool runSemTests(Program* node) {
-    SemAnalysis sA = SemAnalysis(node);
-    std::stack<std::unordered_map<std::string, std::string>> S = sA.Sc();
-    std::vector<Statement*> nv = node->declarations;
-
-    return SemTests(nv, sA, S);
-}
-
-//final output the ASTNode tree and a symbol table (vectors)
-SemAnalysis SemanticAnalaysis(Program* node) {
-    SemAnalysis sA = SemAnalysis(node);
-    std::stack<std::unordered_map<std::string, std::string>> S = sA.Sc();
-    std::vector<Statement*> nv = node->declarations;
-
-    SemTests(nv, sA, S);
-
-    return sA;
 }
