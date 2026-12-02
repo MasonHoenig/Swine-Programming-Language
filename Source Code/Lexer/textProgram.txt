@@ -1,12 +1,12 @@
-std::string decT = node->returnType;
-std::string name = node->name;
-std::vector<std::pair<std::string, std::string>> params = node->parameters;
-std::vector<Statement*> b = node->body;
+function number increment(number x) {
+	return x + 1;
+}
 
-std::unordered_map<std::string, std::string> sMap;
-sMap.insert(parameters.begin(), parameters.end());
-scope.push(sMap);
-
-return SemTests(b, sA, scope);
-
-For loop:
+function void start() {
+	variable number x = 0;
+	variable array number arr = [1, 2, 3, 4, 5];
+	while (x < 10) {
+		increment(x);
+		print(x);
+	}
+}

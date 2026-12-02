@@ -17,6 +17,7 @@ enum class TokenType {
     Assign,
     Math,
     Quote,
+    Comma,
     Semicolon,
     Parentheses,
     Comparison,
@@ -39,7 +40,7 @@ struct Token {
     Token(TokenType t, const std::string& v, SourceLocation sl) :type(t), value(v), sourceLocal(sl) {}
 };
 
-std::vector<Token> RunLexerProgram(const std::string& filePath);
+//std::vector<Token> RunLexerProgram(const std::string& filePath);
 
 class LexicalAnalyzer {
 private:
@@ -52,6 +53,7 @@ private:
     void initKeywords() {
         keywords["variable"] = TokenType::Keyword;
         keywords["function"] = TokenType::Keyword;
+        keywords["array"] = TokenType::Keyword;
         keywords["return"] = TokenType::Keyword;
         keywords["if"] = TokenType::Keyword;
         keywords["else"] = TokenType::Keyword;
@@ -178,11 +180,12 @@ public:
         initVarTypes();
     }
 
-    std::vector<Token> tokenize(int line, int vecSize, bool commenting, std::vector<std::string> vars) {
+    std::vector<Token> tokenize(int line, int vecSize, bool commenting, std::vector<std::string> vars, bool& hasUnknownToken) {
         std::vector<Token> tokens;
         bool quoting = false;
         std::string newWord = "";
         SourceLocation newSL = { line, 0, vecSize };
+        int errorCount = 1;
 
         if (commenting == true) {
             position = GetCommentEndPos(0);
@@ -272,6 +275,7 @@ public:
                     else {
                         tokens.emplace_back(TokenType::UNKNOWN, word, newSL);
                         std::cout << "Unknown token found: " << tokens.back().value << " at line " << tokens.back().sourceLocal.line << ", column " << tokens.back().sourceLocal.column << std::endl;
+                        hasUnknownToken = true;
                     }
                 }
             }
@@ -333,6 +337,10 @@ public:
                         tokens.emplace_back(TokenType::Comparison, comparisonOp, newSL);
                         break;
                     }
+                    case ',':
+                        tokens.emplace_back(TokenType::Comma, std::string(1, currentChar), newSL);
+                        position++;
+                        break;
                     case ';':
                         tokens.emplace_back(TokenType::Semicolon, std::string(1, currentChar), newSL);
                         position++;
