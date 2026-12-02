@@ -99,9 +99,52 @@ std::string generateStatement(const Statement* statement, int indent) {
         return output + "};\n";
     }
     
-    //if (const FunctionDeclaration* funcState = dynamic_cast<const FunctionDeclaration*>(statement)) {
-    //    //Placeholder
+	// *** Commented out until AssignStatement is updated to include index for array assignments ***
+    //if (const AssignmentStatement* arrAssign = dynamic_cast<const AssignmentStatement*>(statement)) {
+    //    std::string identifier = arrAssign->identifier;
+    //    if (arrAssign->index) {
+    //        identifier += "[" + generateExpression(arrAssign->index) + "]";    // currently no index
+    //    }
+    //    return pad + identifier + " = " + generateExpression(arrAssign->value) + ";\n";
     //}
+
+    if (const PrintStatement* print = dynamic_cast<const PrintStatement*>(statement)) {
+        std::string pad(indent * 4, ' ');
+        return pad + "std::cout << " + generateExpression(print->value) + " << std::endl;\n";
+    }
+
+    if (const ReadExpression* read = dynamic_cast<const ReadExpression*>(statement)) {
+        std::string pad(indent * 4, ' ');
+        if (!read->optVar) return pad + "/* Read() with no target */\n";
+        return pad + "std::cin >> " + generateExpression(read->optVar) + ";\n";
+    }
+
+    if (const FunctionDeclaration* funcState = dynamic_cast<const FunctionDeclaration*>(statement)) {
+        std::string pad(indent * 4, ' ');
+        bool isEntry = (funcState->name == "start");
+
+        std::string output;
+        if (isEntry) {
+            output += pad + "int main() {\n";
+        }
+        else {
+            output = pad + mapType(funcState->returnType) + " " + funcState->name + "(";
+            for (size_t i = 0; i < funcState->parameters.size(); i++) {
+                const auto& param = funcState->parameters[i];
+                output += mapType(param.first) + " " + param.second;
+                if (i < funcState->parameters.size() - 1)
+                    output += ", ";
+            }
+            output += "){\n";
+        }
+
+        output += generateBlock(funcState->body, indent + 1);
+
+        if (isEntry && funcState->returnType == "void")
+            output += std::string((indent + 1) * 4, ' ') + "return 0;\n";
+
+        output += pad + "}\n";
+    }
 
     // unknown node: report it instead of silently dropping it. Runtime Error to make it visable in the console
     throw std::runtime_error(std::string("generateStatement: unhandled node ") + typeid(*statement).name());
