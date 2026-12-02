@@ -119,6 +119,11 @@ std::string generateStatement(const Statement* statement, int indent) {
         return pad + "std::cin >> " + generateExpression(read->optVar) + ";\n";
     }
 
+    if (const BreakStatement* breakStatement = dynamic_cast<const BreakStatement*>(statement)) {
+        std::string pad(indent * 4, ' ');
+        return pad + "break;\n";
+    }
+
     if (const FunctionDeclaration* funcState = dynamic_cast<const FunctionDeclaration*>(statement)) {
         std::string pad(indent * 4, ' ');
         bool isEntry = (funcState->name == "start");
