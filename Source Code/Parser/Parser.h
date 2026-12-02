@@ -1,13 +1,21 @@
 #pragma once
 #include <vector>
 #include <string>
+#include <stdexcept>
 #include "AST.h"
+
+class ParseError : public std::runtime_error {
+public:
+    ParseError(const std::string& msg) : std::runtime_error(msg) {}
+};
 
 class Parser{
 
 private:
     std::vector<Token> tokens;
     size_t currentIndex; // Store exact position
+
+    std::vector<std::string> diagnostics;
 
     Token peek(); // Return the token we are looking at, does not consume
     Token peekNext(); // Returns the NEXT token
@@ -16,6 +24,9 @@ private:
     bool isAtEnd(); // Check if we are out of tokens
 
     bool match(TokenType expectedType); // Check if current token matches expected type, consumes, if not throws error
+
+    void error(const std::string& message);
+    void synchronize();
 
     Program* parseProgram(); 
 
@@ -30,6 +41,10 @@ private:
     AssignmentStatement* parseAssignment();
     PrintStatement* parsePrintStatement();
     BreakStatement* parseBreakStatement();
+    ReturnStatement* parseReturnStatement();
+    OptionStatement* parseOptionStatement();
+    GotoStatement* parseGotoStatement();
+    ContinueStatement* parseContinueStatement();
 
     //Swine Specific Parsing
     NodeDeclaration* parseNodeDeclaration(); // Ex: Node Castle { ... }
@@ -40,10 +55,9 @@ private:
     Expression* parseExpression();
     Expression* parseComparison();
     Expression* parseArithmetic();
+    Expression* parseLogical();
 
     Expression* parseUnary(); 
-    Expression* parseFunctionCall(std::string functionName); 
-    Expression* parseArrayAccess(std::string arrayName); 
 
     Expression* parsePrimary(); // For Literals
 
@@ -57,5 +71,7 @@ public:
 
     // Dumps AST into string for tests 
     std::string PrintTree(ASTNode* root);
+
+    std::vector<std::string> getDiagnostics() const { return diagnostics; }
 
 };

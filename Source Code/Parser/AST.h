@@ -63,9 +63,10 @@ public:
 
 class VariableDeclaration : public Statement {
 public:
-    std::string varType; // Ex: number, word
-    std::string identifier; // Variable Name
-    Expression* initializer; // Right side of equals sign
+    bool isConstant = false; // set true if 'constant' keyword used
+    std::string varType; 
+    std::string identifier; 
+    Expression* initializer; 
 };
 
 class IfStatement : public Statement {
@@ -111,6 +112,14 @@ public:
     Expression* value; // The value its being set to (5)
 };
 
+class ReturnStatement : public Statement {
+public:
+    Expression* value = nullptr; // null if return void
+};
+
+class ContinueStatement : public Statement {};
+
+
 // ---Swine Specific---
 
 class GotoStatement : public Statement {
@@ -126,7 +135,7 @@ public:
 
 class OptionSetStatement : public Statement {
 public:
-    std::vector<OptionStatement*> options; // Collection of choices for user
+    std::vector<Statement*> body; // collection of choices, allow nested if
 };
 
 class NodeDeclaration : public Statement {
