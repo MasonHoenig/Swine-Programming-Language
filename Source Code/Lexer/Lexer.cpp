@@ -73,9 +73,15 @@ std::vector<Token> RunLexerProgram(const std::string& filePath) {
                 commenting = false;
             }
 
-            if (newLine.size() >= 3 && newLine[0].type == TokenType::Keyword && (newLine[0].value == "variable" || newLine[0].value == "function") && newLine[2].type == TokenType::VarName) {
-                vars.push_back(newLine[2].value);
+            if (newLine.size() >= 3 && newLine[0].type == TokenType::Keyword &&
+                (newLine[0].value == "variable" || newLine[0].value == "function")) {
+                // 'variable array number name[...]' puts the name one slot later
+                size_t nameIdx = (newLine[1].value == "array") ? 3 : 2;
+                if (newLine.size() > nameIdx && newLine[nameIdx].type == TokenType::VarName) {
+                    vars.push_back(newLine[nameIdx].value);
+                }
             }
+
             tokenSet.insert(tokenSet.end(), newLine.begin(), newLine.end());
 
             line++;
