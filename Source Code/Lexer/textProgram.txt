@@ -1,10 +1,12 @@
-print("enter a number");
-variable number x = read();
-variable bool y = false;
+std::string decT = node->returnType;
+std::string name = node->name;
+std::vector<std::pair<std::string, std::string>> params = node->parameters;
+std::vector<Statement*> b = node->body;
 
-while (x < 100) {
-	if (10 % 3 == 0) {
-		y = true;
-}
-	x = x + 1;
-}
+std::unordered_map<std::string, std::string> sMap;
+sMap.insert(parameters.begin(), parameters.end());
+scope.push(sMap);
+
+return SemTests(b, sA, scope);
+
+For loop:

@@ -58,11 +58,13 @@ private:
         keywords["while"] = TokenType::Keyword;
         keywords["for"] = TokenType::Keyword;
         keywords["break"] = TokenType::Keyword;
+        keywords["continue"] = TokenType::Keyword;
         keywords["print"] = TokenType::Keyword;
         keywords["read"] = TokenType::Keyword;
         keywords["Node"] = TokenType::Keyword;
         keywords["OptionSet"] = TokenType::Keyword;
         keywords["Option"] = TokenType::Keyword;
+        keywords["Goto"] = TokenType::Keyword;
     }
 
     void initVarTypes() {
@@ -260,7 +262,7 @@ public:
                 else if (boolTypes.find(word) != boolTypes.end()) {
                     tokens.emplace_back(TokenType::BoolValue, word, newSL);
                 }
-                else if ((tokens.size() > 0 && (tokens.back().type == TokenType::VarType || tokens.back().type == TokenType::Comparison))) {
+                else if ((tokens.size() > 0 && (tokens.back().type == TokenType::VarType || tokens.back().type == TokenType::Comparison || (tokens.back().type == TokenType::Keyword && tokens.back().value == "Node")))) {
                     tokens.emplace_back(TokenType::VarName, word, newSL);
                 }
                 else {
