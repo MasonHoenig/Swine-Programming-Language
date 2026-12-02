@@ -202,16 +202,13 @@ std::string GenerateCode(const Program* program) {
         std::cerr << "Unable to open output file: " << outputPath << "\n";
         exit(EXIT_FAILURE);
     }
-
-    outputFile << "#include <iostream>\n\n"
-        << "int main() {\n";
+	outputFile << "#include <iostream>\n"
+		<< "#include <array>\n"
+		<< "#include <string>\n\n";
 
     for (auto* statement : program->declarations) {
         handleStatement(statement, &outputFile);
     }
-
-    outputFile << "\n    return 0;\n"
-        << "}\n";
 
     return outputPath;
 }
