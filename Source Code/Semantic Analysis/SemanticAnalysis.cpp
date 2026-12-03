@@ -1,4 +1,4 @@
-#include "SemanticAnalysis.h";
+#include "SemanticAnalysis.h"
 
 //Test Stuff
 bool SemTests(std::vector<Statement*> node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope){
@@ -495,12 +495,68 @@ bool forL(ForLoop* node, SemAnalysis sA, std::stack<std::unordered_map<std::stri
 }
 
 bool AssignState(AssignmentStatement* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
-    
+    std::string name = node->identifier;
+    std::string decT;
+
+    if(scope.empty())
+    {
+            
+    }
+    else
+    {
+        std::unordered_map<std::string, std::string> sMap = scope.top();
+        if(!sMap.count(name)){
+            sA.isFalse();
+            return sA.Analysis();
+        }
+        decT = sMap[name];
+    }
+
+    if(LiteralExpression* lE = dynamic_cast<LiteralExpression*>(node))
+    {
+        TokenType actT = lE->type;
+        
+        if(!compareTType(decT, actT)) {
+            sA.isFalse();
+            return sA.Analysis();
+        }
+    }
+    else if(BinaryExpression* bE = dynamic_cast<BinaryExpression*>(node))
+    {
+        if(!bExpCheck(bE, scope))
+        {
+            sA.isFalse();
+            return sA.Analysis();
+        }
+    }
 }
 
 /*
 bool printState(PrintStatement* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
-    
+    if(LiteralExpression* lE = dynamic_cast<LiteralExpression*>(node->value)){
+        
+    }
+    else if(IdentifierExpression* iE = dynamic_cast<IdentifierExpression*>(node->value)){
+        if(scope.empty())
+        {
+            
+        }
+        else
+        {
+            std::unordered_map<std::string, std::string> sMap = scope.top();
+            if(!sMap.count(iE->name)){
+                sA.isFalse();
+                return sA.Analysis();
+            }
+        }
+    }
+    else if(BinaryExpression* bE = dynamic_cast<BinaryExpression*>(node->value)){
+        if(bExpCheck(bE, scope)) {} 
+        else {
+            sA.isFalse();
+            return sA.Analysis();
+        }
+    }
 }
 
 */
@@ -520,4 +576,55 @@ bool optionSetState(OptionSetStatement* node, SemAnalysis sA, std::stack<std::un
 
 bool nodeDec(NodeDeclaration* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
     
+}
+
+
+
+bool ExpVarCheck(Expression* exp, std::stack<std::unordered_map<std::string, std::string>> scope, std::string decT) {
+    if(LiteralExpression* lE = dynamic_cast<LiteralExpression*>(exp))
+    {
+        TokenType actT = lE->type;
+        
+        if(!compareTType(decT, actT)) {
+            return false;
+        }
+    }
+    else if(IdentifierExpression* iE = dynamic_cast<IdentifierExpression*>(exp))
+    {
+        std::string n = iE->name;
+
+        if(scope.empty())
+        {
+            return false;
+        }
+        else
+        {
+            std::unordered_map<std::string, std::string> sMap = scope.top();
+            if(!sMap.count(n)){
+                return false;
+            }
+            else
+            {
+                if(!(decT == sMap[n])) {
+                    return false;
+                }
+            }
+        }
+    }
+    else if(BinaryExpression* bE = dynamic_cast<BinaryExpression*>(exp))
+    {
+        if(!bExpCheck(bE, scope))
+        {
+            return false;
+        }
+    }
+    else if(UnaryExpression* bE = dynamic_cast<UnaryExpression*>(exp))
+    {
+        
+    }
+    else if(FunctionCallExpression* bE = dynamic_cast<FunctionCallExpression*>(exp))
+    {
+        
+    }
+
 }
