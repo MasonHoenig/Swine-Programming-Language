@@ -17,7 +17,7 @@ cd "$ROOT"
 
 SRC_DIR="$ROOT"
 
-EXCLUDE_DIRS=("Test Suite" "build" ".git" "CMakeFiles")
+EXCLUDE_DIRS=("Test Suite" "build" ".git" "CMakeFiles" "Semantic Analysis")
 EXCLUDE_FILES=("GeneratedCode.cpp")
 
 if ! command -v clang++ >/dev/null 2>&1; then
@@ -52,8 +52,8 @@ if [ ${#SOURCES[@]} -eq 0 ]; then
 fi
 
 echo "Compiling ${#SOURCES[@]} source files..."
-"$CXX" -std=c++17 -Wall "${INCLUDES[@]}" "${SOURCES[@]}" -o compiler \
+"$CXX" -std=c++17 -Wall "${INCLUDES[@]}" "${SOURCES[@]}" -o compiler.exe \
   || { echo "Build failed" >&2; exit 1; }
 
-echo "Build succeeded: compiler"
-./compiler "$INPUT"
+echo "Build succeeded: compiler.exe"
+./compiler.exe "$INPUT"
