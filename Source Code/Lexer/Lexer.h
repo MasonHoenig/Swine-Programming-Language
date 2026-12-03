@@ -55,6 +55,7 @@ private:
         keywords["return"] = TokenType::Keyword;
         keywords["if"] = TokenType::Keyword;
         keywords["else"] = TokenType::Keyword;
+        keywords["array"] = TokenType::Keyword;
         keywords["while"] = TokenType::Keyword;
         keywords["for"] = TokenType::Keyword;
         keywords["break"] = TokenType::Keyword;

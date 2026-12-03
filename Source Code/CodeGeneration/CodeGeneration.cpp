@@ -31,11 +31,30 @@ std::string generateExpression(const Expression* expr) {
     }
     if (const ArrayAccessExpression *arrExpr = dynamic_cast<const ArrayAccessExpression *>(expr))
     {
-        return arrExpr->arrayName + "[" + generateExpression(arrExpr->index) + "]";
+        auto array = arrExpr->arrayName + "[" + generateExpression(arrExpr->index) + "]";
+		std::cout << "Array Access Expression: " << array << std::endl; // Debugging output
+        return array;
     }
-    //if (const FunctionCallExpression *funcExpr = dynamic_cast<const FunctionCallExpression *>(expr)){
-    //    //Placeholder
-    //}
+    if (const FunctionCallExpression *funcExpr = dynamic_cast<const FunctionCallExpression *>(expr)){
+		return funcExpr->functionName + "(" + [&]() {
+			std::string args;
+			for (size_t i = 0; i < funcExpr->arguments.size(); ++i) {
+				if (i > 0) args += ", ";
+				args += generateExpression(funcExpr->arguments[i]);
+			}
+			return args;
+		    }() + ")";
+    }
+    if (const PrintStatement* printExpr = dynamic_cast<const PrintStatement*>(expr)) {
+        return "std::cout << " + generateExpression(printExpr->value) + " << std::endl";
+    }
+	if (const ReadExpression* readExpr = dynamic_cast<const ReadExpression*>(expr)) {
+		if (!readExpr->optVar) return "/* Read() with no target */";
+		return "std::cin >> " + generateExpression(readExpr->optVar);
+	}
+    if(const BreakStatement* breakExpr = dynamic_cast<const BreakStatement*>(expr)) {
+        return "break";
+    }
 
     std::cerr << "Error: Unimplemented Expression type called";
     exit(EXIT_FAILURE);
@@ -65,7 +84,7 @@ std::string generateStatement(const Statement* statement, int indent) {
     return pad + "while (" + generateCondition(whileState->condition) + ") {\n"
         + generateBlock(whileState->body, indent + 1)
         + pad + "}\n";
-}
+    }
 
     if (const ForLoop* forState = dynamic_cast<const ForLoop*>(statement)) {
         std::string pad(indent * 4, ' ');
@@ -95,18 +114,11 @@ std::string generateStatement(const Statement* statement, int indent) {
                 output += ", ";
             output += generateExpression(arrState->elements[i]);
         }
+		output += "};\n";
 
-        return output + "};\n";
+		std::cout << "Array Declaration: " << output << std::endl; // Debugging output
+        return output;
     }
-    
-	// *** Commented out until AssignStatement is updated to include index for array assignments ***
-    //if (const AssignmentStatement* arrAssign = dynamic_cast<const AssignmentStatement*>(statement)) {
-    //    std::string identifier = arrAssign->identifier;
-    //    if (arrAssign->index) {
-    //        identifier += "[" + generateExpression(arrAssign->index) + "]";    // currently no index
-    //    }
-    //    return pad + identifier + " = " + generateExpression(arrAssign->value) + ";\n";
-    //}
 
     if (const PrintStatement* print = dynamic_cast<const PrintStatement*>(statement)) {
         std::string pad(indent * 4, ' ');
@@ -125,15 +137,14 @@ std::string generateStatement(const Statement* statement, int indent) {
     }
 
     if (const FunctionDeclaration* funcState = dynamic_cast<const FunctionDeclaration*>(statement)) {
-        std::string pad(indent * 4, ' ');
         bool isEntry = (funcState->name == "start");
 
         std::string output;
         if (isEntry) {
-            output += pad + "int main() {\n";
+            output += "int main() {\n";
         }
         else {
-            output = pad + mapType(funcState->returnType) + " " + funcState->name + "(";
+            output += mapType(funcState->returnType) + " " + funcState->name + "(";
             for (size_t i = 0; i < funcState->parameters.size(); i++) {
                 const auto& param = funcState->parameters[i];
                 output += mapType(param.first) + " " + param.second;
@@ -143,12 +154,13 @@ std::string generateStatement(const Statement* statement, int indent) {
             output += "){\n";
         }
 
-        output += generateBlock(funcState->body, indent + 1);
+        output += generateBlock(funcState->body, indent);
 
         if (isEntry && funcState->returnType == "void")
-            output += std::string((indent + 1) * 4, ' ') + "return 0;\n";
+            output += std::string((indent) * 4, ' ') + "return 0;\n";
 
-        output += pad + "}\n";
+        output += "}\n";
+        return output;
     }
 
     // unknown node: report it instead of silently dropping it. Runtime Error to make it visable in the console
