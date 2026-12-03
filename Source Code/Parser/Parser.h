@@ -40,6 +40,7 @@ private:
     ForLoop* parseForLoop();
     AssignmentStatement* parseAssignment();
     PrintStatement* parsePrintStatement();
+    ReadStatement* parseReadStatement(); // Ex: read() or read(x)
     BreakStatement* parseBreakStatement();
     ReturnStatement* parseReturnStatement();
     OptionStatement* parseOptionStatement();
@@ -49,7 +50,6 @@ private:
     //Swine Specific Parsing
     NodeDeclaration* parseNodeDeclaration(); // Ex: Node Castle { ... }
     OptionSetStatement* parseOptionSet(); // Ex: OptionSet { Option(...) -> Goto ...}
-    Expression* parseReadExpression(); // Ex: read() or read(x)
 
     //Expressions Parsing
     Expression* parseExpression();

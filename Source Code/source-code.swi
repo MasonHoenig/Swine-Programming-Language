@@ -1,8 +1,19 @@
+function number something(number x, number y){
+	return x;
+}
+
 function void start() {
 	variable number x = 0;
-	variable array number NumberArray[5] = [1, 2, 3, 4, 5];
-	while (x < 5) {
-		print(NumberArray[x]);
+	read(x);
+	variable bool y = false;
+
+	while (x < 100) {
+		if (10 % 3 == 0) {
+			y = true;
+			something(1, 2);
+		}
 		x = x + 1;
 	}
+	print(x);
+	print(y);
 }
