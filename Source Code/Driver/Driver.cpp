@@ -23,6 +23,14 @@ int RunCompiler(const std::string& inputPath)
         if (!ast) {
             throw std::runtime_error("Parser returned empty AST.");
         }
+
+        for (const std::string& diag : parser.getDiagnostics()) {
+            std::cerr << diag << "\n";
+        }
+        if (!parser.getDiagnostics().empty()) {
+            return 1;
+        }
+
         std::cout << "[SUCCESS] Parser completed.\n";
 
         // 3. Run Code Generator
