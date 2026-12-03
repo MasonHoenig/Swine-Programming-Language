@@ -31,9 +31,7 @@ std::string generateExpression(const Expression* expr) {
     }
     if (const ArrayAccessExpression *arrExpr = dynamic_cast<const ArrayAccessExpression *>(expr))
     {
-        auto array = arrExpr->arrayName + "[" + generateExpression(arrExpr->index) + "]";
-		std::cout << "Array Access Expression: " << array << std::endl; // Debugging output
-        return array;
+        return arrExpr->arrayName + "[" + generateExpression(arrExpr->index) + "]";
     }
     if (const FunctionCallExpression *funcExpr = dynamic_cast<const FunctionCallExpression *>(expr)){
 		return funcExpr->functionName + "(" + [&]() {
@@ -114,10 +112,8 @@ std::string generateStatement(const Statement* statement, int indent) {
                 output += ", ";
             output += generateExpression(arrState->elements[i]);
         }
-		output += "};\n";
-
-		std::cout << "Array Declaration: " << output << std::endl; // Debugging output
-        return output;
+		
+        return output += "};\n";
     }
 
     if (const PrintStatement* print = dynamic_cast<const PrintStatement*>(statement)) {
