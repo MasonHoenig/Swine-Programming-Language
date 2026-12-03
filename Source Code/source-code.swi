@@ -3,7 +3,6 @@ function number something(number x, number y){
 }
 
 function void start() {
-	print("enter a number: ");
 	variable number x = 0;
 	read(x);
 	variable bool y = false;
@@ -15,4 +14,6 @@ function void start() {
 		}
 		x = x + 1;
 	}
+	print(x);
+	print(y);
 }
