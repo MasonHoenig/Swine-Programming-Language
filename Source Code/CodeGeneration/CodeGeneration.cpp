@@ -33,9 +33,26 @@ std::string generateExpression(const Expression* expr) {
     {
         return arrExpr->arrayName + "[" + generateExpression(arrExpr->index) + "]";
     }
-    //if (const FunctionCallExpression *funcExpr = dynamic_cast<const FunctionCallExpression *>(expr)){
-    //    //Placeholder
-    //}
+    if (const FunctionCallExpression *funcExpr = dynamic_cast<const FunctionCallExpression *>(expr)){
+		return funcExpr->functionName + "(" + [&]() {
+			std::string args;
+			for (size_t i = 0; i < funcExpr->arguments.size(); ++i) {
+				if (i > 0) args += ", ";
+				args += generateExpression(funcExpr->arguments[i]);
+			}
+			return args;
+		    }() + ")";
+    }
+    if (const PrintStatement* printExpr = dynamic_cast<const PrintStatement*>(expr)) {
+        return "std::cout << " + generateExpression(printExpr->value) + " << std::endl";
+    }
+	if (const ReadExpression* readExpr = dynamic_cast<const ReadExpression*>(expr)) {
+		if (!readExpr->optVar) return "/* Read() with no target */";
+		return "std::cin >> " + generateExpression(readExpr->optVar);
+	}
+    if(const BreakStatement* breakExpr = dynamic_cast<const BreakStatement*>(expr)) {
+        return "break";
+    }
 
     std::cerr << "Error: Unimplemented Expression type called";
     exit(EXIT_FAILURE);
@@ -65,7 +82,7 @@ std::string generateStatement(const Statement* statement, int indent) {
     return pad + "while (" + generateCondition(whileState->condition) + ") {\n"
         + generateBlock(whileState->body, indent + 1)
         + pad + "}\n";
-}
+    }
 
     if (const ForLoop* forState = dynamic_cast<const ForLoop*>(statement)) {
         std::string pad(indent * 4, ' ');
@@ -95,13 +112,52 @@ std::string generateStatement(const Statement* statement, int indent) {
                 output += ", ";
             output += generateExpression(arrState->elements[i]);
         }
-
-        return output + "};\n";
+		
+        return output += "};\n";
     }
-    
-    //if (const FunctionDeclaration* funcState = dynamic_cast<const FunctionDeclaration*>(statement)) {
-    //    //Placeholder
-    //}
+
+    if (const PrintStatement* print = dynamic_cast<const PrintStatement*>(statement)) {
+        std::string pad(indent * 4, ' ');
+        return pad + "std::cout << " + generateExpression(print->value) + " << std::endl;\n";
+    }
+
+    if (const ReadExpression* read = dynamic_cast<const ReadExpression*>(statement)) {
+        std::string pad(indent * 4, ' ');
+        if (!read->optVar) return pad + "/* Read() with no target */\n";
+        return pad + "std::cin >> " + generateExpression(read->optVar) + ";\n";
+    }
+
+    if (const BreakStatement* breakStatement = dynamic_cast<const BreakStatement*>(statement)) {
+        std::string pad(indent * 4, ' ');
+        return pad + "break;\n";
+    }
+
+    if (const FunctionDeclaration* funcState = dynamic_cast<const FunctionDeclaration*>(statement)) {
+        bool isEntry = (funcState->name == "start");
+
+        std::string output;
+        if (isEntry) {
+            output += "int main() {\n";
+        }
+        else {
+            output += mapType(funcState->returnType) + " " + funcState->name + "(";
+            for (size_t i = 0; i < funcState->parameters.size(); i++) {
+                const auto& param = funcState->parameters[i];
+                output += mapType(param.first) + " " + param.second;
+                if (i < funcState->parameters.size() - 1)
+                    output += ", ";
+            }
+            output += "){\n";
+        }
+
+        output += generateBlock(funcState->body, indent);
+
+        if (isEntry && funcState->returnType == "void")
+            output += std::string((indent) * 4, ' ') + "return 0;\n";
+
+        output += "}\n";
+        return output;
+    }
 
     // unknown node: report it instead of silently dropping it. Runtime Error to make it visable in the console
     throw std::runtime_error(std::string("generateStatement: unhandled node ") + typeid(*statement).name());
@@ -159,16 +215,13 @@ std::string GenerateCode(const Program* program) {
         std::cerr << "Unable to open output file: " << outputPath << "\n";
         exit(EXIT_FAILURE);
     }
-
-    outputFile << "#include <iostream>\n\n"
-        << "int main() {\n";
+	outputFile << "#include <iostream>\n"
+		<< "#include <array>\n"
+		<< "#include <string>\n\n";
 
     for (auto* statement : program->declarations) {
         handleStatement(statement, &outputFile);
     }
-
-    outputFile << "\n    return 0;\n"
-        << "}\n";
 
     return outputPath;
 }

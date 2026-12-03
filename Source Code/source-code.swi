@@ -1,0 +1,8 @@
+function void start() {
+	variable number x = 0;
+	variable array number NumberArray[5] = [1, 2, 3, 4, 5];
+	while (x < 5) {
+		print(NumberArray[x]);
+		x = x + 1;
+	}
+}
