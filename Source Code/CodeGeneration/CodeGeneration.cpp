@@ -113,7 +113,8 @@ std::string generateStatement(const Statement* statement, int indent) {
             output += generateExpression(arrState->elements[i]);
         }
 		
-        return output += "};\n";
+        output += "};\n";
+        return output;
     }
 
     if (const PrintStatement* print = dynamic_cast<const PrintStatement*>(statement)) {
@@ -155,7 +156,18 @@ std::string generateStatement(const Statement* statement, int indent) {
         if (isEntry && funcState->returnType == "void")
             output += std::string((indent) * 4, ' ') + "return 0;\n";
 
-        output += "}\n";
+        return output + "}\n";
+    }
+
+    if (const ReturnStatement* retState = dynamic_cast<const ReturnStatement*>(statement)) {
+        std::string pad(indent * 4, ' ');
+        std::string output = pad + "return";
+        if(retState->value != nullptr){
+            output += " " + generateExpression(retState->value) + ";\n";
+        }
+        else{
+            output += ";\n";
+        }
         return output;
     }
 
