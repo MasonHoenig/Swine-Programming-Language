@@ -1,3 +1,8 @@
+param(
+    [Parameter(Mandatory = $true, Position = 0)]
+    [string]$InputFile
+)
+
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 
@@ -16,5 +21,5 @@ clang++ -std=c++17 -Wall `
 if ($LASTEXITCODE -ne 0) { Write-Host "Build failed" -ForegroundColor Red; exit 1 }
 Write-Host "Build succeeded: compiler.exe" -ForegroundColor Green
 
-.\compiler.exe testInput.swi
+.\compiler.exe "$InputFile"
 exit $LASTEXITCODE
