@@ -1,12 +1,10 @@
-function number increment(number x) {
-	return x + 1;
-}
+print("enter a number");
+variable number x = read();
+variable bool y = false;
 
-function void start() {
-	variable number x = 0;
-	variable array number arr = [1, 2, 3, 4, 5];
-	while (x < 10) {
-		increment(x);
-		print(x);
-	}
+while (x < 100) {
+	if (10 % 3 == 0) {
+		y = true;
+}
+	x = x + 1;
 }
