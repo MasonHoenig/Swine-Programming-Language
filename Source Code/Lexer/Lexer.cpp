@@ -81,23 +81,20 @@ std::vector<Token> RunLexerProgram(const std::string& filePath) {
                 commenting = false;
             }
 
-            if (newLine.size() >= 3 && newLine[0].type == TokenType::Keyword && (newLine[0].value == "variable" || newLine[0].value == "function" || newLine[0].value == "for") && newLine[2].type == TokenType::VarName) {
-                if (newLine[0].value == "for") {
-                    for (int i = 1; i < newLine.size(); i++) {
-                        if (newLine[i].type == TokenType::VarName) {
-                            vars.push_back(newLine[i].value);
+            if (newLine.size() >= 3 && newLine[0].type == TokenType::Keyword && (newLine[0].value == "variable" || newLine[0].value == "function") && newLine[2].type == TokenType::VarName) {
+                vars.push_back(newLine[2].value);
+                if (newLine[0].value == "function") {
+                    for (int i = 3; i < newLine.size(); i++) {
+                        if (newLine[i].type == TokenType::VarType && i + 1 < newLine.size() && newLine[i + 1].type == TokenType::VarName) {
+                            vars.push_back(newLine[i + 1].value);
+                            i++;
                         }
                     }
                 }
-                else {
-                    vars.push_back(newLine[2].value);
-                    if (newLine[0].value == "function") {
-                        for (int i = 3; i < newLine.size(); i++) {
-                            if (newLine[i].type == TokenType::VarType && i + 1 < newLine.size() && newLine[i + 1].type == TokenType::VarName) {
-                                vars.push_back(newLine[i + 1].value);
-                                i++;
-                            }
-                        }
+            } else if (newLine[0].type == TokenType::Keyword && newLine[0].value == "for") {
+                for (int i = 1; i < newLine.size(); i++) {
+                    if (newLine[i].type == TokenType::VarName) {
+                        vars.push_back(newLine[i].value);
                     }
                 }
             }
@@ -119,13 +116,13 @@ std::vector<Token> RunLexerProgram(const std::string& filePath) {
     return tokenSet;
 }
 
-//int main(int argc, char *argv[]){
-    //std::vector<Token> output = RunLexerProgram("textProgram.txt");
+int main(int argc, char *argv[]){
+    std::vector<Token> output = RunLexerProgram("textProgram.txt");
 
-   //for (int i = 0; i < output.size(); i++) {
-        //std::cout << getTokenTypeName(output[i].type) << std::endl;
-        //std::cout << output[i].value << std::endl;
-        //std::cout << output[i].sourceLocal.line << " " << output[i].sourceLocal.column << " " << output[i].sourceLocal.offset << std::endl;
-    //}
-    //return 0;
-//}
+   for (int i = 0; i < output.size(); i++) {
+        std::cout << getTokenTypeName(output[i].type) << std::endl;
+        std::cout << output[i].value << std::endl;
+        std::cout << output[i].sourceLocal.line << " " << output[i].sourceLocal.column << " " << output[i].sourceLocal.offset << std::endl;
+    }
+    return 0;
+}
