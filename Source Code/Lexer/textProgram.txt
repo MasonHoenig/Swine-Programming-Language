@@ -1,5 +1,12 @@
-variable number x = 0;
-for(variable number i = 0; i < 100; i = i + 1) {
-	x = x + i;
-	print(x);
+function number increment(number x) {
+	return x + 1;
+}
+
+function void start() {
+	variable number x = 0;
+	variable array number arr = [1, 2, 3, 4, 5];
+	while (x < 10) {
+		increment(x);
+		print(x);
+	}
 }
