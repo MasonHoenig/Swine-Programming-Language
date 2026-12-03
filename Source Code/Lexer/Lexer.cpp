@@ -4,7 +4,6 @@
 #include <vector>
 #include <fstream>
 #include <algorithm>
-#include <cstdlib>
 #include "Lexer.h"
 
 std::string getTokenTypeName(TokenType type)
@@ -30,8 +29,6 @@ std::string getTokenTypeName(TokenType type)
         return "Math";
     case TokenType::Quote:
         return "Quote";
-    case TokenType::Comma:
-        return "Comma";
     case TokenType::Semicolon:
         return "Semicolon";
     case TokenType::Parentheses:
@@ -47,15 +44,11 @@ std::string getTokenTypeName(TokenType type)
     }
 }
 
-void ErrFlag(int& flag) {
-    flag += 1;
-}
-
-std::vector<Token> RunLexerLine(std::string input, int line, int vecSize, bool commenting, std::vector<std::string> vars, bool& hasUnknownToken) {
+std::vector<Token> RunLexerLine(std::string input, int line, int vecSize, bool commenting, std::vector<std::string> vars) {
     std::vector<Token> lineSet;
 
     LexicalAnalyzer lexer(input);
-    lineSet = lexer.tokenize(line, vecSize, commenting, vars, hasUnknownToken);
+    lineSet = lexer.tokenize(line, vecSize, commenting, vars);
 
     return lineSet;
 }
@@ -68,11 +61,10 @@ std::vector<Token> RunLexerProgram(const std::string& filePath) {
     std::vector<std::string> vars;
     std::ifstream file(filePath);
     bool commenting = false;
-    bool hasUnknownToken = false;
 
     if (file.is_open()) {
         while (getline(file, programLine)) {
-            std::vector<Token> newLine = RunLexerLine(programLine, line, tokenSet.size(), commenting, vars, hasUnknownToken);
+            std::vector<Token> newLine = RunLexerLine(programLine, line, tokenSet.size(), commenting, vars);
             if (newLine.size() > 0 && newLine.back().type == TokenType::UnclosedComment) {
                 commenting = true;
                 newLine.pop_back();
@@ -98,21 +90,16 @@ std::vector<Token> RunLexerProgram(const std::string& filePath) {
     SourceLocation endFileLocation = { line, 0, finalOff };
     tokenSet.emplace_back(TokenType::EndFileMarker, "0", endFileLocation);
 
-    //if there is an unknown token, throw an error message
-    if(hasUnknownToken) {
-        throw std::runtime_error("Error: Unknown token found in the program.");
-    }
-
     return tokenSet;
 }
 
-/*int main(int argc, char *argv[]){
-    std::vector<Token> output = RunLexerProgram("textProgram.txt");
+//int main(int argc, char *argv[]){
+    //std::vector<Token> output = RunLexerProgram("textProgram.txt");
 
-   for (int i = 0; i < output.size(); i++) {
-        std::cout << getTokenTypeName(output[i].type) << std::endl;
-        std::cout << output[i].value << std::endl;
-        std::cout << output[i].sourceLocal.line << " " << output[i].sourceLocal.column << " " << output[i].sourceLocal.offset << std::endl;
-    }
-    return 0;
-}*/
+   //for (int i = 0; i < output.size(); i++) {
+        //std::cout << getTokenTypeName(output[i].type) << std::endl;
+        //std::cout << output[i].value << std::endl;
+        //std::cout << output[i].sourceLocal.line << " " << output[i].sourceLocal.column << " " << output[i].sourceLocal.offset << std::endl;
+    //}
+    //return 0;
+//}
