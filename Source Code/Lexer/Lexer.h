@@ -40,7 +40,7 @@ struct Token {
     Token(TokenType t, const std::string& v, SourceLocation sl) :type(t), value(v), sourceLocal(sl) {}
 };
 
-//std::vector<Token> RunLexerProgram(const std::string& filePath);
+std::vector<Token> RunLexerProgram(const std::string& filePath);
 
 class LexicalAnalyzer {
 private:
