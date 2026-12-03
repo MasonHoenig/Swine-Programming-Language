@@ -725,11 +725,6 @@ Expression* Parser::parsePrimary() {
         return expr;
     }
 
-    //Handle read
-    //if (current.type == TokenType::Keyword && current.value == "read") {
-    //    return parseReadStatement();
-    //}
-
     // Handle identifiers (variables and array access)
     if (current.type == TokenType::VarName) {
         std::string varName = current.value;
