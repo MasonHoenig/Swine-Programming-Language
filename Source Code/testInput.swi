@@ -1,6 +1,8 @@
-variable decimal x = 10;
-variable number y = 1;
-
-while (x > y) {
-	y = y + 1;
+function void start() {
+	variable number x = 0;
+	variable array number NumberArray[3] = [1, 2, 3];
+	while (x < 3) {
+		print(NumberArray[x]);
+		x = x + 1;
+	}
 }

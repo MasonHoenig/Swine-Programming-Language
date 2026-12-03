@@ -81,21 +81,10 @@ std::vector<Token> RunLexerProgram(const std::string& filePath) {
                 commenting = false;
             }
 
-            if (newLine.size() >= 3 && newLine[0].type == TokenType::Keyword && (newLine[0].value == "variable" || newLine[0].value == "function") && newLine[2].type == TokenType::VarName) {
-                vars.push_back(newLine[2].value);
-                if (newLine[0].value == "function") {
-                    for (int i = 3; i < newLine.size(); i++) {
-                        if (newLine[i].type == TokenType::VarType && i + 1 < newLine.size() && newLine[i + 1].type == TokenType::VarName) {
-                            vars.push_back(newLine[i + 1].value);
-                            i++;
-                        }
-                    }
-                }
-            } else if (newLine[0].type == TokenType::Keyword && newLine[0].value == "for") {
-                for (int i = 1; i < newLine.size(); i++) {
-                    if (newLine[i].type == TokenType::VarName) {
-                        vars.push_back(newLine[i].value);
-                    }
+            if (newLine.size() >= 3 && newLine[0].type == TokenType::Keyword && (newLine[0].value == "variable" || newLine[0].value == "function")) {
+                size_t nameIdx = (newLine[1].value == "array") ? 3 : 2;
+                if (newLine.size() > nameIdx && newLine[nameIdx].type == TokenType::VarName) {
+                    vars.push_back(newLine[nameIdx].value);
                 }
             }
             tokenSet.insert(tokenSet.end(), newLine.begin(), newLine.end());
