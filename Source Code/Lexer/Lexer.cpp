@@ -87,6 +87,7 @@ std::vector<Token> RunLexerProgram(const std::string& filePath) {
                     vars.push_back(newLine[nameIdx].value);
                 }
             }
+
             tokenSet.insert(tokenSet.end(), newLine.begin(), newLine.end());
 
             line++;

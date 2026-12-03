@@ -1,5 +1,0 @@
-variable number x = 0;
-for(variable number i = 0; i < 100; i = i + 1) {
-	x = x + i;
-	print(x);
-}
