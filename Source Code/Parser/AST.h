@@ -112,6 +112,11 @@ public:
     Expression* value; // The value its being set to (5)
 };
 
+class ExpressionStatement : public Statement {
+public:
+	Expression* expression;     // Statement that wraps an expression.
+};
+
 class ReturnStatement : public Statement {
 public:
     Expression* value = nullptr; // null if return void

@@ -146,6 +146,12 @@ Statement* Parser::parseStatement() {
     }
     // var assign
     if (peek().type == TokenType::VarName) {
+        if (peekNext().value == "(") {
+            ExpressionStatement* statement = new ExpressionStatement();
+            statement->expression = parseExpression();
+            match(TokenType::Semicolon);
+            return statement;
+        }
         return parseAssignment();
     }
     // arrow ->

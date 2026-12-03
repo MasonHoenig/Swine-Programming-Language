@@ -3,8 +3,9 @@ function number something(number x, number y){
 }
 
 function void start() {
-	print("enter a number");
-	variable number x = read();
+	print("enter a number: ");
+	variable number x = 0;
+	read(x);
 	variable bool y = false;
 
 	while (x < 100) {

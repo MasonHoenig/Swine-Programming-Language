@@ -157,6 +157,10 @@ std::string generateStatement(const Statement* statement, int indent) {
         return output + "}\n";
     }
 
+    if (const ExpressionStatement* exprStmt = dynamic_cast<const ExpressionStatement*>(statement)) {
+        return std::string(indent * 4, ' ') + generateExpression(exprStmt->expression) + ";\n";
+    }
+
     if (const ReturnStatement* retState = dynamic_cast<const ReturnStatement*>(statement)) {
         std::string pad(indent * 4, ' ');
         std::string output = pad + "return";
