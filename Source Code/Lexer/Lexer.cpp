@@ -31,6 +31,8 @@ std::string getTokenTypeName(TokenType type)
         return "Quote";
     case TokenType::Semicolon:
         return "Semicolon";
+    case TokenType::Comma:
+        return "Comma";
     case TokenType::Parentheses:
         return "Parentheses";
     case TokenType::Comparison:
@@ -44,11 +46,11 @@ std::string getTokenTypeName(TokenType type)
     }
 }
 
-std::vector<Token> RunLexerLine(std::string input, int line, int vecSize, bool commenting, std::vector<std::string> vars) {
+std::vector<Token> RunLexerLine(std::string input, int line, int vecSize, bool commenting, std::vector<std::string> vars, bool& hasUnknownToken) {
     std::vector<Token> lineSet;
 
     LexicalAnalyzer lexer(input);
-    lineSet = lexer.tokenize(line, vecSize, commenting, vars);
+    lineSet = lexer.tokenize(line, vecSize, commenting, vars, hasUnknownToken);
 
     return lineSet;
 }
@@ -61,10 +63,11 @@ std::vector<Token> RunLexerProgram(const std::string& filePath) {
     std::vector<std::string> vars;
     std::ifstream file(filePath);
     bool commenting = false;
+    bool hasUnknownToken = false;
 
     if (file.is_open()) {
         while (getline(file, programLine)) {
-            std::vector<Token> newLine = RunLexerLine(programLine, line, tokenSet.size(), commenting, vars);
+            std::vector<Token> newLine = RunLexerLine(programLine, line, tokenSet.size(), commenting, vars, hasUnknownToken);
             if (newLine.size() > 0 && newLine.back().type == TokenType::UnclosedComment) {
                 commenting = true;
                 newLine.pop_back();
@@ -73,13 +76,37 @@ std::vector<Token> RunLexerProgram(const std::string& filePath) {
                 commenting = false;
             }
 
-            if (newLine.size() >= 3 && newLine[0].type == TokenType::Keyword && (newLine[0].value == "variable" || newLine[0].value == "function")) {
+            /*if (newLine.size() >= 3 && newLine[0].type == TokenType::Keyword && (newLine[0].value == "variable" || newLine[0].value == "function")) {
                 size_t nameIdx = (newLine[1].value == "array") ? 3 : 2;
                 if (newLine.size() > nameIdx && newLine[nameIdx].type == TokenType::VarName) {
                     vars.push_back(newLine[nameIdx].value);
                 }
             } else if (newLine.size() >= 3 && newLine[1].type == TokenType::Keyword && newLine[1].value == "array" && newLine[3].type == TokenType::VarName) {
                 vars.push_back(newLine[3].value);
+            }*/
+            if (newLine.size() >= 3 && newLine[0].type == TokenType::Keyword) {
+                if (newLine[0].value == "variable" && newLine[2].type == TokenType::VarName) {
+                    vars.push_back(newLine[2].value);
+                } else if (newLine[1].type == TokenType::Keyword && newLine[1].value == "array" && newLine[3].type == TokenType::VarName) {
+                    vars.push_back(newLine[3].value);
+                } else if (newLine[0].value == "function" && newLine[2].type == TokenType::VarName) {
+                    vars.push_back(newLine[2].value);
+                    for (int i = 3; i < newLine.size(); ++i) {
+                        if (newLine[i].type == TokenType::VarName) {
+                            vars.push_back(newLine[i].value);
+                        }
+                    }
+                } else if (newLine[0].value == "for") {
+                    for (int i = 1; i < newLine.size(); ++i) {
+                        if (newLine[i].type == TokenType::VarName) {
+                            vars.push_back(newLine[i].value);
+                        }
+                    }
+                } else if (newLine[0].value == "Node" && newLine[1].type == TokenType::VarName) {
+                    vars.push_back(newLine[1].value);
+                }
+            } else if (newLine.size() >= 2 && newLine[0].type == TokenType::Keyword && newLine[0].value == "Node" && newLine[1].type == TokenType::VarName) {
+                vars.push_back(newLine[1].value);
             }
 
             tokenSet.insert(tokenSet.end(), newLine.begin(), newLine.end());
@@ -92,6 +119,9 @@ std::vector<Token> RunLexerProgram(const std::string& filePath) {
     SourceLocation endFileLocation = { line, 0, finalOff };
     tokenSet.emplace_back(TokenType::EndFileMarker, "0", endFileLocation);
 
+    if (hasUnknownToken) {
+        throw std::runtime_error("Unknown tokens found.");
+    }
     return tokenSet;
 }
 
