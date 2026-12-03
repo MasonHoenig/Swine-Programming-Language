@@ -151,7 +151,7 @@ public:
 
 class ReadExpression : public Expression {
 public:
-    Expression* optVar = nullptr; // Optional argument so read(x) instead of x = read()
+    Expression* Var;
 };
 
 class BreakStatement : public Statement {};
