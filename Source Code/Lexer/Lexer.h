@@ -18,6 +18,7 @@ enum class TokenType {
     Math,
     Quote,
     Semicolon,
+    Comma,
     Parentheses,
     Comparison,
     EndFileMarker,
@@ -59,11 +60,13 @@ private:
         keywords["while"] = TokenType::Keyword;
         keywords["for"] = TokenType::Keyword;
         keywords["break"] = TokenType::Keyword;
+        keywords["continue"] = TokenType::Keyword;
         keywords["print"] = TokenType::Keyword;
         keywords["read"] = TokenType::Keyword;
         keywords["Node"] = TokenType::Keyword;
         keywords["OptionSet"] = TokenType::Keyword;
         keywords["Option"] = TokenType::Keyword;
+        keywords["Goto"] = TokenType::Keyword;
     }
 
     void initVarTypes() {
@@ -177,7 +180,7 @@ public:
         initVarTypes();
     }
 
-    std::vector<Token> tokenize(int line, int vecSize, bool commenting, std::vector<std::string> vars) {
+    std::vector<Token> tokenize(int line, int vecSize, bool commenting, std::vector<std::string> vars, bool& hasUnknownToken) {
         std::vector<Token> tokens;
         bool quoting = false;
         std::string newWord = "";
@@ -261,7 +264,7 @@ public:
                 else if (boolTypes.find(word) != boolTypes.end()) {
                     tokens.emplace_back(TokenType::BoolValue, word, newSL);
                 }
-                else if ((tokens.size() > 0 && (tokens.back().type == TokenType::VarType || tokens.back().type == TokenType::Comparison))) {
+                else if ((tokens.size() > 0 && (tokens.back().type == TokenType::VarType || tokens.back().type == TokenType::Comparison || (tokens.back().type == TokenType::Keyword && tokens.back().value == "Node")))) {
                     tokens.emplace_back(TokenType::VarName, word, newSL);
                 }
                 else {
@@ -271,6 +274,7 @@ public:
                     else {
                         tokens.emplace_back(TokenType::UNKNOWN, word, newSL);
                         std::cout << "Unknown token found: " << tokens.back().value << " at line " << tokens.back().sourceLocal.line << ", column " << tokens.back().sourceLocal.column << std::endl;
+                        hasUnknownToken = true;
                     }
                 }
             }
@@ -336,6 +340,10 @@ public:
                         tokens.emplace_back(TokenType::Semicolon, std::string(1, currentChar), newSL);
                         position++;
                         break;
+                    case ',':
+                        tokens.emplace_back(TokenType::Comma, std::string(1, currentChar), newSL);
+                        position++;
+                        break;
                     case '(':
                     case ')':
                     case '[':
@@ -348,6 +356,7 @@ public:
                     default:
                         tokens.emplace_back(TokenType::UNKNOWN, std::string(1, currentChar), newSL);
                         std::cout << "Unknown token found: " << tokens.back().value << " at line " << tokens.back().sourceLocal.line << ", column " << tokens.back().sourceLocal.column << std::endl;
+                        hasUnknownToken = true;
                         position++; 
                         break;
                 }
