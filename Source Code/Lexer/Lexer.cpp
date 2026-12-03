@@ -116,7 +116,7 @@ std::vector<Token> RunLexerProgram(const std::string& filePath) {
     return tokenSet;
 }
 
-int main(int argc, char *argv[]){
+/*int main(int argc, char *argv[]){
     std::vector<Token> output = RunLexerProgram("textProgram.txt");
 
    for (int i = 0; i < output.size(); i++) {
@@ -125,4 +125,4 @@ int main(int argc, char *argv[]){
         std::cout << output[i].sourceLocal.line << " " << output[i].sourceLocal.column << " " << output[i].sourceLocal.offset << std::endl;
     }
     return 0;
-}
+}*/
