@@ -373,10 +373,9 @@ Expression* Parser::parseReadExpression() {
     //consume (
     match(TokenType::Parentheses);
     
-    // Check for agument inside read
-    if (peek().value != ")") {
-        expr->optVar = parseExpression();
-    }
+    // REQUIRED agument inside read now
+    expr->Var = parseExpression();
+    
     //consume )
     match(TokenType::Parentheses);
     return expr;
@@ -833,9 +832,7 @@ std::string Parser::PrintTree(ASTNode* node) {
     }
     else if (ReadExpression* readExpr = dynamic_cast<ReadExpression*>(node)) {
         output << "ReadExpression\n";
-        if (readExpr->optVar) {
-            output << "    └── Argument: " << PrintTree(readExpr->optVar);
-        }
+        output << "    └── Argument: " << PrintTree(readExpr->Var);
     }
     else if (BreakStatement* breakStmt = dynamic_cast<BreakStatement*>(node)) {
         output << "└── BreakStatement\n";
