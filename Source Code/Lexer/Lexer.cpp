@@ -78,6 +78,8 @@ std::vector<Token> RunLexerProgram(const std::string& filePath) {
                 if (newLine.size() > nameIdx && newLine[nameIdx].type == TokenType::VarName) {
                     vars.push_back(newLine[nameIdx].value);
                 }
+            } else if (newLine.size() >= 3 && newLine[1].type == TokenType::Keyword && newLine[1].value == "array" && newLine[3].type == TokenType::VarName) {
+                vars.push_back(newLine[3].value);
             }
 
             tokenSet.insert(tokenSet.end(), newLine.begin(), newLine.end());
