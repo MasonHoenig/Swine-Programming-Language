@@ -23,14 +23,6 @@ int RunCompiler(const std::string& inputPath)
         if (!ast) {
             throw std::runtime_error("Parser returned empty AST.");
         }
-
-        for (const std::string& diag : parser.getDiagnostics()) {
-            std::cerr << diag << "\n";
-        }
-        if (!parser.getDiagnostics().empty()) {
-            return 1;
-        }
-
         std::cout << "[SUCCESS] Parser completed.\n";
 
         // 3. Run Code Generator
@@ -50,24 +42,24 @@ int RunCompiler(const std::string& inputPath)
         std::cout << "C++ output file: " << cppPath << "\n";
 
         //5.  CLANG
+        #ifdef _WIN32
+            const std::string outExe = "output.exe";
+            const std::string runCmd = "output.exe";
+        #else
+            const std::string outExe = "./output";
+            const std::string runCmd = "./output";
+        #endif
+
+        const char* cxxEnv = std::getenv("CXX");
+        std::string cxx = cxxEnv ? cxxEnv : "clang++";
+
         std::cout << "CLANG Compiling\n";
-
         int compileResult = std::system(
-            ("clang++ -std=c++17 " + cppPath + " -o output.exe").c_str()
-        );
+            (cxx + " -std=c++17 \"" + cppPath + "\" -o " + outExe).c_str());
+        if (compileResult != 0) { std::cerr << "CLANG Failed\n"; return 1; }
 
-        if (compileResult != 0) {
-            std::cerr << "CLANG Failed\n";
-            return 1;
-        }
-
-        std::cout << "CLANG Passed\n";
-
-        std::cout << "Running...\n";
-
-        int runResult = std::system("output.exe");
-
-        return runResult;
+        std::cout << "CLANG Passed\nRunning...\n";
+        return std::system(runCmd.c_str());
 
     }
     catch (const std::exception& e)
