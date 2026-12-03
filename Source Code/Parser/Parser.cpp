@@ -834,7 +834,7 @@ std::string Parser::PrintTree(ASTNode* node) {
         output << "ReadExpression\n";
         output << "    └── Argument: " << PrintTree(readExpr->Var);
     }
-    else if (BreakStatement* breakStmt = dynamic_cast<BreakStatement*>(node)) {
+    else if (dynamic_cast<BreakStatement*>(node)) {
         output << "└── BreakStatement\n";
     }
     else if (ArrayDeclaration* arrDecl = dynamic_cast<ArrayDeclaration*>(node)) {
@@ -925,7 +925,7 @@ std::string Parser::PrintTree(ASTNode* node) {
             output << "        " << PrintTree(stmt);
         }
     }
-    else if (ContinueStatement* contStmt = dynamic_cast<ContinueStatement*>(node)) {
+    else if (dynamic_cast<ContinueStatement*>(node)) {
         output << "└── ContinueStatement\n";
     }
     else if (UnaryExpression* unExpr = dynamic_cast<UnaryExpression*>(node)) {
