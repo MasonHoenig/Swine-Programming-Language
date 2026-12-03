@@ -113,6 +113,9 @@ Statement* Parser::parseStatement() {
         else if (peek().value == "print"){
             return parsePrintStatement();
         }
+		else if (peek().value == "read") {
+			return parseReadStatement();
+		}
         else if (peek().value == "break"){
             return parseBreakStatement();
         }
@@ -366,20 +369,22 @@ BreakStatement* Parser::parseBreakStatement() {
     return stmt;
 }
 
-Expression* Parser::parseReadExpression() {
-    ReadExpression* expr = new ReadExpression();
+ReadStatement* Parser::parseReadStatement() {
+    ReadStatement* stmt = new ReadStatement();
     //consume read
     match(TokenType::Keyword);
     //consume (
     match(TokenType::Parentheses);
     
-    // Check for agument inside read
-    if (peek().value != ")") {
-        expr->optVar = parseExpression();
-    }
+    // REQUIRED agument inside read now
+    stmt->Var = parseExpression();
+    
     //consume )
     match(TokenType::Parentheses);
-    return expr;
+
+    //consume ;
+    match(TokenType::Semicolon);
+    return stmt;
 }
 
 ArrayDeclaration* Parser::parseArrayDeclaration() {
@@ -715,9 +720,9 @@ Expression* Parser::parsePrimary() {
     }
 
     //Handle read
-    if (current.type == TokenType::Keyword && current.value == "read"){
-        return parseReadExpression();
-    }
+    //if (current.type == TokenType::Keyword && current.value == "read") {
+    //    return parseReadStatement();
+    //}
 
     // Handle identifiers (variables and array access)
     if (current.type == TokenType::VarName) {
@@ -831,11 +836,9 @@ std::string Parser::PrintTree(ASTNode* node) {
         output << "└── PrintStatement\n";
         output << "    └── Value: " << PrintTree(printStmt->value) << "\n";
     }
-    else if (ReadExpression* readExpr = dynamic_cast<ReadExpression*>(node)) {
-        output << "ReadExpression\n";
-        if (readExpr->optVar) {
-            output << "    └── Argument: " << PrintTree(readExpr->optVar);
-        }
+    else if (ReadStatement* readStmt = dynamic_cast<ReadStatement*>(node)) {
+        output << "ReadStatement\n";
+        output << "    └── Variable: " << PrintTree(readStmt->Var);
     }
     else if (dynamic_cast<BreakStatement*>(node)) {
         output << "└── BreakStatement\n";

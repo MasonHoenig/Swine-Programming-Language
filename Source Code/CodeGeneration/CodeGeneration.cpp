@@ -43,14 +43,13 @@ std::string generateExpression(const Expression* expr) {
 			return args;
 		    }() + ")";
     }
-    if (const PrintStatement* printExpr = dynamic_cast<const PrintStatement*>(expr)) {
-        return "std::cout << " + generateExpression(printExpr->value) + " << std::endl";
+    if (const PrintStatement* printStatment = dynamic_cast<const PrintStatement*>(expr)) {
+        return "std::cout << " + generateExpression(printStatment->value) + " << std::endl";
     }
-	if (const ReadExpression* readExpr = dynamic_cast<const ReadExpression*>(expr)) {
-		if (!readExpr->optVar) return "/* Read() with no target */";
-		return "std::cin >> " + generateExpression(readExpr->optVar);
+	if (const ReadStatement* readStatement = dynamic_cast<const ReadStatement*>(expr)) {
+		return "std::cin >> " + generateExpression(readStatement->Var);
 	}
-    if(const BreakStatement* breakExpr = dynamic_cast<const BreakStatement*>(expr)) {
+    if(dynamic_cast<const BreakStatement*>(expr)) {
         return "break";
     }
 
@@ -116,18 +115,17 @@ std::string generateStatement(const Statement* statement, int indent) {
         return output += "};\n";
     }
 
-    if (const PrintStatement* print = dynamic_cast<const PrintStatement*>(statement)) {
+    if (const PrintStatement* printState = dynamic_cast<const PrintStatement*>(statement)) {
         std::string pad(indent * 4, ' ');
-        return pad + "std::cout << " + generateExpression(print->value) + " << std::endl;\n";
+        return pad + "std::cout << " + generateExpression(printState->value) + " << std::endl;\n";
     }
 
-    if (const ReadExpression* read = dynamic_cast<const ReadExpression*>(statement)) {
+    if (const ReadStatement* readState = dynamic_cast<const ReadStatement*>(statement)) {
         std::string pad(indent * 4, ' ');
-        if (!read->optVar) return pad + "/* Read() with no target */\n";
-        return pad + "std::cin >> " + generateExpression(read->optVar) + ";\n";
+        return pad + "std::cin >> " + generateExpression(readState->Var) + ";\n";
     }
 
-    if (const BreakStatement* breakStatement = dynamic_cast<const BreakStatement*>(statement)) {
+    if (dynamic_cast<const BreakStatement*>(statement)) {
         std::string pad(indent * 4, ' ');
         return pad + "break;\n";
     }

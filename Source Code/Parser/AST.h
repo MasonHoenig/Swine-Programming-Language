@@ -149,9 +149,9 @@ public:
     Expression* value; // What gets printed
 };
 
-class ReadExpression : public Expression {
+class ReadStatement : public Statement {
 public:
-    Expression* optVar = nullptr; // Optional argument so read(x) instead of x = read()
+    Expression* Var;
 };
 
 class BreakStatement : public Statement {};
