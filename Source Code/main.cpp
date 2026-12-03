@@ -7,7 +7,6 @@ int main()
 {
     try
     {
-
         RunCompiler("testInput.swi");
     }
     catch (const std::exception& exception)
