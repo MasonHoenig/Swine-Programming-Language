@@ -120,9 +120,9 @@ std::string generateStatement(const Statement* statement, int indent) {
         std::string pad(indent * 4, ' ');
         std::string value;
 
-        const LiteralExpression* lit = dynamic_cast<const LiteralExpression*>(printState->value);
-        if (lit && lit->type == TokenType::Word) {
-            value = "\"" + lit->value + "\"";
+        const LiteralExpression* literal = dynamic_cast<const LiteralExpression*>(printState->value);
+        if (literal && literal->type == TokenType::Word) {
+            value = "\"" + literal->value + "\"";
         }
         else {
             value = generateExpression(printState->value);
