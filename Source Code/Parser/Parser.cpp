@@ -725,6 +725,16 @@ Expression* Parser::parsePrimary() {
         return expr;
     }
 
+    if (current.type == TokenType::Quote) {
+        advance();
+        LiteralExpression* expr = new LiteralExpression();
+        expr->type = TokenType::Word;
+        expr->value = peek().value;
+        match(TokenType::Word);
+        match(TokenType::Quote);
+        return expr;
+    }
+
     // Handle identifiers (variables and array access)
     if (current.type == TokenType::VarName) {
         std::string varName = current.value;

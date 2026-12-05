@@ -118,7 +118,16 @@ std::string generateStatement(const Statement* statement, int indent) {
 
     if (const PrintStatement* printState = dynamic_cast<const PrintStatement*>(statement)) {
         std::string pad(indent * 4, ' ');
-        return pad + "std::cout << " + generateExpression(printState->value) + " << std::endl;\n";
+        std::string value;
+
+        const LiteralExpression* lit = dynamic_cast<const LiteralExpression*>(printState->value);
+        if (lit && lit->type == TokenType::Word) {
+            value = "\"" + lit->value + "\"";
+        }
+        else {
+            value = generateExpression(printState->value);
+        }
+        return pad + "std::cout << " + value + " << std::endl;\n";
     }
 
     if (const ReadStatement* readState = dynamic_cast<const ReadStatement*>(statement)) {

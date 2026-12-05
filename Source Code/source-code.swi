@@ -1,19 +1,18 @@
-function number something(number x, number y){
+function number add(number x) {
+	x = x + 1;
 	return x;
 }
 
 function void start() {
+	print("Enter a number: ");
 	variable number x = 0;
 	read(x);
-	variable bool y = false;
-
-	while (x < 100) {
-		if (10 % 3 == 0) {
-			y = true;
-			something(1, 2);
+	for (variable number i = 0, i < x, i = i + 1) {
+		if (i == 50) {
+			print("Halfway there!");
 		}
-		x = x + 1;
+		if(i % 2 == 0) {
+			print(i);
+		}
 	}
-	print(x);
-	print(y);
 }
