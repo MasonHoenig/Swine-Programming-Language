@@ -43,14 +43,13 @@ std::string generateExpression(const Expression* expr) {
 			return args;
 		    }() + ")";
     }
-    if (const PrintStatement* printExpr = dynamic_cast<const PrintStatement*>(expr)) {
-        return "std::cout << " + generateExpression(printExpr->value) + " << std::endl";
+    if (const PrintStatement* printStatment = dynamic_cast<const PrintStatement*>(expr)) {
+        return "std::cout << " + generateExpression(printStatment->value) + " << std::endl";
     }
-	if (const ReadExpression* readExpr = dynamic_cast<const ReadExpression*>(expr)) {
-		if (!readExpr->optVar) return "/* Read() with no target */";
-		return "std::cin >> " + generateExpression(readExpr->optVar);
+	if (const ReadStatement* readStatement = dynamic_cast<const ReadStatement*>(expr)) {
+		return "std::cin >> " + generateExpression(readStatement->Var);
 	}
-    if(const BreakStatement* breakExpr = dynamic_cast<const BreakStatement*>(expr)) {
+    if(dynamic_cast<const BreakStatement*>(expr)) {
         return "break";
     }
 
@@ -113,21 +112,30 @@ std::string generateStatement(const Statement* statement, int indent) {
             output += generateExpression(arrState->elements[i]);
         }
 		
-        return output += "};\n";
+        output += "};\n";
+        return output;
     }
 
-    if (const PrintStatement* print = dynamic_cast<const PrintStatement*>(statement)) {
+    if (const PrintStatement* printState = dynamic_cast<const PrintStatement*>(statement)) {
         std::string pad(indent * 4, ' ');
-        return pad + "std::cout << " + generateExpression(print->value) + " << std::endl;\n";
+        std::string value;
+
+        const LiteralExpression* literal = dynamic_cast<const LiteralExpression*>(printState->value);
+        if (literal && literal->type == TokenType::Word) {
+            value = "\"" + literal->value + "\"";
+        }
+        else {
+            value = generateExpression(printState->value);
+        }
+        return pad + "std::cout << " + value + " << std::endl;\n";
     }
 
-    if (const ReadExpression* read = dynamic_cast<const ReadExpression*>(statement)) {
+    if (const ReadStatement* readState = dynamic_cast<const ReadStatement*>(statement)) {
         std::string pad(indent * 4, ' ');
-        if (!read->optVar) return pad + "/* Read() with no target */\n";
-        return pad + "std::cin >> " + generateExpression(read->optVar) + ";\n";
+        return pad + "std::cin >> " + generateExpression(readState->Var) + ";\n";
     }
 
-    if (const BreakStatement* breakStatement = dynamic_cast<const BreakStatement*>(statement)) {
+    if (dynamic_cast<const BreakStatement*>(statement)) {
         std::string pad(indent * 4, ' ');
         return pad + "break;\n";
     }
@@ -155,7 +163,22 @@ std::string generateStatement(const Statement* statement, int indent) {
         if (isEntry && funcState->returnType == "void")
             output += std::string((indent) * 4, ' ') + "return 0;\n";
 
-        output += "}\n";
+        return output + "}\n";
+    }
+
+    if (const ExpressionStatement* exprStmt = dynamic_cast<const ExpressionStatement*>(statement)) {
+        return std::string(indent * 4, ' ') + generateExpression(exprStmt->expression) + ";\n";
+    }
+
+    if (const ReturnStatement* retState = dynamic_cast<const ReturnStatement*>(statement)) {
+        std::string pad(indent * 4, ' ');
+        std::string output = pad + "return";
+        if(retState->value != nullptr){
+            output += " " + generateExpression(retState->value) + ";\n";
+        }
+        else{
+            output += ";\n";
+        }
         return output;
     }
 

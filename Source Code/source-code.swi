@@ -1,8 +1,18 @@
+function number add(number x) {
+	x = x + 1;
+	return x;
+}
+
 function void start() {
+	print("Enter a number: ");
 	variable number x = 0;
-	variable array number NumberArray[5] = [1, 2, 3, 4, 5];
-	while (x < 5) {
-		print(NumberArray[x]);
-		x = x + 1;
+	read(x);
+	for (variable number i = 0, i < x, i = i + 1) {
+		if (i == 50) {
+			print("Halfway there!");
+		}
+		if(i % 2 == 0) {
+			print(i);
+		}
 	}
 }

@@ -113,6 +113,9 @@ Statement* Parser::parseStatement() {
         else if (peek().value == "print"){
             return parsePrintStatement();
         }
+		else if (peek().value == "read") {
+			return parseReadStatement();
+		}
         else if (peek().value == "break"){
             return parseBreakStatement();
         }
@@ -143,6 +146,12 @@ Statement* Parser::parseStatement() {
     }
     // var assign
     if (peek().type == TokenType::VarName) {
+        if (peekNext().value == "(") {
+            ExpressionStatement* statement = new ExpressionStatement();
+            statement->expression = parseExpression();
+            match(TokenType::Semicolon);
+            return statement;
+        }
         return parseAssignment();
     }
     // arrow ->
@@ -366,19 +375,22 @@ BreakStatement* Parser::parseBreakStatement() {
     return stmt;
 }
 
-Expression* Parser::parseReadExpression() {
-    ReadExpression* expr = new ReadExpression();
+ReadStatement* Parser::parseReadStatement() {
+    ReadStatement* stmt = new ReadStatement();
     //consume read
     match(TokenType::Keyword);
     //consume (
     match(TokenType::Parentheses);
     
     // REQUIRED agument inside read now
-    expr->Var = parseExpression();
+    stmt->Var = parseExpression();
     
     //consume )
     match(TokenType::Parentheses);
-    return expr;
+
+    //consume ;
+    match(TokenType::Semicolon);
+    return stmt;
 }
 
 ArrayDeclaration* Parser::parseArrayDeclaration() {
@@ -713,9 +725,14 @@ Expression* Parser::parsePrimary() {
         return expr;
     }
 
-    //Handle read
-    if (current.type == TokenType::Keyword && current.value == "read"){
-        return parseReadExpression();
+    if (current.type == TokenType::Quote) {
+        advance();
+        LiteralExpression* expr = new LiteralExpression();
+        expr->type = TokenType::Word;
+        expr->value = peek().value;
+        match(TokenType::Word);
+        match(TokenType::Quote);
+        return expr;
     }
 
     // Handle identifiers (variables and array access)
@@ -830,9 +847,9 @@ std::string Parser::PrintTree(ASTNode* node) {
         output << "└── PrintStatement\n";
         output << "    └── Value: " << PrintTree(printStmt->value) << "\n";
     }
-    else if (ReadExpression* readExpr = dynamic_cast<ReadExpression*>(node)) {
-        output << "ReadExpression\n";
-        output << "    └── Argument: " << PrintTree(readExpr->Var);
+    else if (ReadStatement* readStmt = dynamic_cast<ReadStatement*>(node)) {
+        output << "ReadStatement\n";
+        output << "    └── Variable: " << PrintTree(readStmt->Var);
     }
     else if (dynamic_cast<BreakStatement*>(node)) {
         output << "└── BreakStatement\n";

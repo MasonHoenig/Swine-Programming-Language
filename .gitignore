@@ -4,6 +4,5 @@
 
 /.vs
 /.vscode
-/Source Code/GeneratedCode.cpp
 /Source Code/compiler.exe
 /Source Code/output.exe
