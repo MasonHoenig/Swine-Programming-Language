@@ -19,18 +19,18 @@ bool SemTests(std::vector<Statement*> node, SemAnalysis sA, std::stack<std::unor
         {
             check = whileLp(wL, sA, scope);
         }
-        /*
         else if(PrintStatement* pS = dynamic_cast<PrintStatement*>(s))
         {
             check = printState(pS, sA, scope);
         }
-        */
-        /*
-        else if(BreakStatement* br = dynamic_cast<BreakStatement*>(s))
+        else if(ReadStatement* rS = dynamic_cast<ReadStatement*>(s))
         {
-            check = true;
+            check = ReadState(rS, sA, scope);
         }
-        */
+        else if(BreakStatement* bS = dynamic_cast<BreakStatement*>(s))
+        {
+            check = BreakState(bS, sA, scope);
+        }
         else if(GotoStatement* gTS = dynamic_cast<GotoStatement*>(s))
         {
             check = GotoState(gTS, sA, scope);
@@ -52,11 +52,22 @@ bool SemTests(std::vector<Statement*> node, SemAnalysis sA, std::stack<std::unor
     return check;
 }
 
+/*
+
+    Putting this here as a note for how to do functions and swine specific:
+    in SemTests call tests in order:
+    FunctionDeclaration -> ReturnStatement
+    NodeDeclaration -> OptionSetStatement -> OptionStatement -> GotoStatement
+
+
+*/
 
 
 bool runSemTests(Program* node) {
     SemAnalysis sA = SemAnalysis(node);
     std::stack<std::unordered_map<std::string, std::string>> S = sA.Sc();
+    std::unordered_map<std::string, std::string> m;
+    S.push(m);
     std::vector<Statement*> nv = node->declarations;
 
     return SemTests(nv, sA, S);
@@ -66,6 +77,8 @@ bool runSemTests(Program* node) {
 SemAnalysis SemanticAnalaysis(Program* node) {
     SemAnalysis sA = SemAnalysis(node);
     std::stack<std::unordered_map<std::string, std::string>> S = sA.Sc();
+    std::unordered_map<std::string, std::string> m;
+    S.push(m);
     std::vector<Statement*> nv = node->declarations;
 
     SemTests(nv, sA, S);
@@ -73,7 +86,11 @@ SemAnalysis SemanticAnalaysis(Program* node) {
     return sA;
 }
 
-//Functions when looking at Statements
+/*
+
+Functions for Statements
+
+*/
 
 //Comparing a string declared type and a Token's actualy type
 bool compareTType(std::string dT, TokenType aT) {
@@ -283,10 +300,6 @@ bool ExpVarCheck(Expression* exp, std::stack<std::unordered_map<std::string, std
 
         return ExpVarCheck(aE->index, scope, "Integer");
     }
-    else if(ReadExpression* rE = dynamic_cast<ReadExpression*>(exp))
-    {
-        return ExpVarCheck(rE->Var, scope, decT);
-    }
 }
 
 //looks through the whole scope to see if a name is in the scope
@@ -298,7 +311,7 @@ bool scopeNameCheck(std::string name, std::stack<std::unordered_map<std::string,
         }
         scope.pop();
     }
-    return true;
+    return false;
 }
 
 //checking the Variable of the scope, given a declared type
@@ -314,261 +327,112 @@ bool scopeVarCheck(std::string decT, std::string name, std::stack<std::unordered
     return true;
 }
 
-//All Statement types looked at
+//adding a created varialbe into the current scope
+bool addVarTS(std::string decT, std::string name, std::stack<std::unordered_map<std::string, std::string>> scope) {
+    if(scopeVarCheck(decT, name, scope)) {return false;}
+    std::unordered_map<std::string, std::string> sMap = scope.top();
+    sMap[name] = decT;
+    return true;
+}
 
+
+/* 
+
+All Statement types looked at 
+
+*/
+
+//good
 bool variableDec(VariableDeclaration* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
     std::string decT = node->varType;
     std::string name = node->identifier;
 
-    if(LiteralExpression* lE = dynamic_cast<LiteralExpression*>(node))
-    {
-        TokenType actT = lE->type;
-        
-        if(!compareTType(decT, actT)) {
-            sA.isFalse();
-            return sA.Analysis();
-        }
+    Expression* i = node->initializer;
+    
+    if(!ExpVarCheck(i, scope, decT)){
+        sA.isFalse();
+        return sA.Analysis();
     }
 
-    if(BinaryExpression* bE = dynamic_cast<BinaryExpression*>(node))
-    {
-        if(!bExpCheck(bE, scope))
-        {
-            sA.isFalse();
-            return sA.Analysis();
-        }
-    }
-
-    if(scope.empty())
-    {
-        std::unordered_map<std::string, std::string> sMap;
-        sMap[name] = decT;
-        scope.push(sMap);
-    }
-    else
-    {
-        std::unordered_map<std::string, std::string> sMap = scope.top();
-        if(sMap.count(name)){
-            sA.isFalse();
-            return sA.Analysis();
-        }
-        sMap[name] = decT;
+    if(!addVarTS(decT, name, scope)){
+        sA.isFalse();
+        return sA.Analysis();
     }
 
     return sA.Analysis();
 }
 
-//LOOK AT WHEN TIME
+//good
 bool ifState(IfStatement* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
-    if(BinaryExpression* bE = dynamic_cast<BinaryExpression*>(node))
-    {
-        if(!bExpCheck(bE, scope))
-        {
-            sA.isFalse();
-            return sA.Analysis();
-        }
-    }
+    std::unordered_map<std::string, std::string> m;
+    scope.push(m);
 
-    //compare thenBranch
-    std::vector<Statement*> tBranch = node->thenBranch;
-
-    std::unordered_map<std::string, std::string> sMap;
-    scope.push(sMap);
-
-    std::vector<Statement*> eBranch = node->elseBranch;
-    if(eBranch.empty())
-    {
-        return SemTests(tBranch, sA, scope);
-    }
-    else
-    {
-        return SemTests(tBranch, sA, scope) && SemTests(eBranch, sA, scope);;
-    }
-}
-
-bool whileLp(WhileLoop* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
-    //Expression* e = node->condition;
-    BinaryExpression* bE = dynamic_cast<BinaryExpression*>(node->condition);
-    std::vector<Statement*> b = node->body;
-
-    //compare while loop statement
-    IdentifierExpression* l = dynamic_cast<IdentifierExpression*>(bE->left);
-    LiteralExpression* r = dynamic_cast<LiteralExpression*>(bE->right);
-    TokenType rType = r->type;
-    std::string lType;
-
-    if(scope.empty())
-    {
+    //compare if statement
+    Expression* e = node->condition;
+    if(!ExpVarCheck(e, scope, "Boolean")){
         sA.isFalse();
         return sA.Analysis();
     }
-    else
-    {
-        std::unordered_map<std::string, std::string> sMap = scope.top();
-        if(!sMap.count(l->name)){
-            sA.isFalse();
-            return sA.Analysis();
-        }
-        else
-        {
-            lType = sMap[l->name];
-        }
-    }
-    
-    if(compareTType(lType, rType)) {}
-    else{
+
+    //Comparing both then and else branches
+    std::vector<Statement*> tBranch = node->thenBranch;
+
+    std::vector<Statement*> eBranch = node->elseBranch;
+
+    return SemTests(tBranch, sA, scope) && SemTests(eBranch, sA, scope);;
+}
+
+//good
+bool whileLp(WhileLoop* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
+    std::unordered_map<std::string, std::string> m;
+    scope.push(m);
+    Expression* e = node->condition;
+
+    //compare while statement
+    if(!ExpVarCheck(e, scope, "Boolean")){
         sA.isFalse();
         return sA.Analysis();
     }
 
     //compare body
-    std::unordered_map<std::string, std::string> sMap;
-    scope.push(sMap);
+     std::vector<Statement*> b = node->body;
 
     return SemTests(b, sA, scope);
 }
 
+//good
 bool ArrayDec(ArrayDeclaration* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
     std::string name = node->identifier;
     std::string decT = node->varType;
 
     //checking the size expression
-    if(LiteralExpression* lE = dynamic_cast<LiteralExpression*>(node->size))
-    {
-        TokenType type = lE->type;
-        
-        if(type != TokenType::Integer) {
-            sA.isFalse();
-            return sA.Analysis();
-        }
-    }
-    else if(IdentifierExpression* iE = dynamic_cast<IdentifierExpression*>(node->size))
-    {
-        if(scope.empty())
-        {
-            sA.isFalse();
-            return sA.Analysis();
-        }
-        else
-        {
-            std::string n = iE->name;
-            std::unordered_map<std::string, std::string> sMap = scope.top();
-            if(sMap.count(n)){
-                std::string type = sMap[n];
-
-                if(type != "Integer") {
-                    sA.isFalse();
-                    return sA.Analysis();
-                }
-            }
-            else
-            {
-                sA.isFalse();
-                return sA.Analysis();
-            }
-        }
-    }
-    else if(BinaryExpression* bE = dynamic_cast<BinaryExpression*>(node->size))
-    {
-        if(!bExpCheck(bE, scope)) {   //comparing that varialbes match
-            sA.isFalse();
-            return sA.Analysis();
-        }
-
-        if(!bIntCheck(bE, scope)) {   //comparing that one side of variables are Integers
-            sA.isFalse();
-            return sA.Analysis();
-        }
-    }
-    //WRITE THIS LATER
-    // else if(FunctionCallExpression* lE = dynamic_cast<FunctionCallExpression*>(node->size))
-    // {
-        
-
-    //     if(true) {  
-    //         sA.isFalse();
-    //         return sA.Analysis();
-    //     }
-    // }
-    else
-    {
+    Expression* s = node->size;
+    if(!ExpVarCheck(s, scope, "Integer")){
         sA.isFalse();
         return sA.Analysis();
     }
-    
+
     //checking vector of ArrayAccessExpression
     std::vector<Expression*> e = node->elements;
     for(int i = 0; i < e.size();i++){
-        if(LiteralExpression* lE = dynamic_cast<LiteralExpression*>(e[i]))
-        {
-            TokenType type = lE->type;
-            
-            if(!compareTType(decT, type)) {
-                sA.isFalse();
-                return sA.Analysis();
-            }
-        }
-        else if(IdentifierExpression* iE = dynamic_cast<IdentifierExpression*>(e[i]))
-        {
-            if(scope.empty())
-            {
-                sA.isFalse();
-                return sA.Analysis();
-            }
-            else
-            {
-                std::string n = iE->name;
-                std::unordered_map<std::string, std::string> sMap = scope.top();
-                if(sMap.count(n)){
-                    std::string type = sMap[n];
-
-                    if(type != "Integer") {
-                        sA.isFalse();
-                        return sA.Analysis();
-                    }
-                }
-                else
-                {
-                    sA.isFalse();
-                    return sA.Analysis();
-                }
-            }
-        }
-        else if(BinaryExpression* bE = dynamic_cast<BinaryExpression*>(e[i]))
-        {
-            if(!bExpCheck(bE, scope)) {   //comparing that variables match
-                sA.isFalse();
-                return sA.Analysis();
-            }
-
-            if(!bIntCheck(bE, scope)) {   //comparing that one side of variables are Integers
-            sA.isFalse();
-            return sA.Analysis();
-            }
-        }
-    }
-
-
-    if(scope.empty())
-    {
-        std::unordered_map<std::string, std::string> sMap;
-        sMap[name] = decT;
-        scope.push(sMap);
-    }
-    else
-    {
-        std::unordered_map<std::string, std::string> sMap = scope.top();
-        if(sMap.count(name)){
+        if(!ExpVarCheck(e[i], scope, "Integer")){
             sA.isFalse();
             return sA.Analysis();
         }
-        sMap[name] = decT;
     }
 
+    //scope check
+    if(!addVarTS(decT, name, scope)){
+        sA.isFalse();
+        return sA.Analysis();
+    }
     return sA.Analysis();
 }
 
 bool FunctionDec(FunctionDeclaration* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
+    //look more into where the funciton declaration is in the scope
+    std::unordered_map<std::string, std::string> m;
+    scope.push(m);
     std::string decT = node->returnType;
     std::string name = node->name;
     std::vector<std::pair<std::string, std::string>> params = node->parameters;
@@ -582,6 +446,8 @@ bool FunctionDec(FunctionDeclaration* node, SemAnalysis sA, std::stack<std::unor
 }
 
 bool forL(ForLoop* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
+    std::unordered_map<std::string, std::string> m;
+    scope.push(m);
     VariableDeclaration* init = dynamic_cast<VariableDeclaration*>(node->initialization);
     if (variableDec(init, sA, scope) == false) {
         return false;
@@ -694,15 +560,25 @@ bool printState(PrintStatement* node, SemAnalysis sA, std::stack<std::unordered_
     }
 }
 
-bool BreakState(BreakStatement* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
-
-}
-
 bool ReturnState(ReturnStatement* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
 
 }
 
 bool ContinueState(ContinueStatement* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
+    
+}
+
+bool ReadState(ReadStatement* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
+    Expression* v = node->Var;
+
+    
+    
+    std::string decT; //create this later, will have to come from where
+    return ExpVarCheck(node->Var, scope, decT);
+}
+
+bool BreakState(BreakStatement* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
+
 }
 
 // ---Swine Specific---
