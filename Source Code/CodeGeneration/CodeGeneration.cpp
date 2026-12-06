@@ -8,7 +8,7 @@
 std::string mapType(const std::string& type) {
     auto it = typeMap.find(type);
     if (it == typeMap.end()) //Something is up with this logic, should probably be looked at.
-        exit(EXIT_FAILURE);
+        throw std::runtime_error(std::string("mapType: unknown mapping from type ") + type);
     return it->second;
 }
 

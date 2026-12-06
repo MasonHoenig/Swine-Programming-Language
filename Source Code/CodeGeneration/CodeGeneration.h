@@ -10,6 +10,7 @@ const std::unordered_map<std::string, std::string> typeMap = {
     { "decimal", "double"},
     { "word", "std::string" },
     { "bool", "bool" },
+    { "void", "void"}
 };
 
 std::string mapType(const std::string& type);
