@@ -48,8 +48,8 @@ int RunCompiler(const std::string& inputPath)
             const std::string outExe = "output.exe";
             const std::string runCmd = "output.exe";
         #else
-            const std::string outExe = "./output";
-            const std::string runCmd = "./output";
+            const std::string outExe = "./output.exe";
+            const std::string runCmd = "./output.exe";
         #endif
 
         const char* cxxEnv = std::getenv("CXX");

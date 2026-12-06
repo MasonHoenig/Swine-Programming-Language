@@ -1,6 +1,6 @@
 //The test suite file for the IR/Code Generation
 #include "../Run_Tests.h"
-#include "../../Source Code/Code Generation/CodeGeneration.cpp"
+#include "../../Source Code/CodeGeneration/CodeGeneration.cpp"
 
 //Make a dedicated function to test each AST Polymorphic class type first and foremost.
 

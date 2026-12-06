@@ -53,8 +53,7 @@ std::string generateExpression(const Expression* expr) {
         return "break";
     }
 
-    std::cerr << "Error: Unimplemented Expression type called";
-    exit(EXIT_FAILURE);
+    throw std::runtime_error(std::string("generateExpression: unhandled node ") + typeid(*expr).name());
 }
 
 // ---Statement Generation---
