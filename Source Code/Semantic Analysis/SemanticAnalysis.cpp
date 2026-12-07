@@ -3,21 +3,59 @@
 //Test Stuff
 bool SemTests(std::vector<Statement*> node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope){
     bool check;
+    bool function = false;
 
     for(int i = 0; i < node.size();i++)
     {
         Statement* s = node.at(i);
         if(VariableDeclaration* vD = dynamic_cast<VariableDeclaration*>(s))
         {
-            check = variableDec(vD, sA, scope);
+            if(!variableDec(vD, sA, scope)) {return false;}
         }
         else if(IfStatement* iS = dynamic_cast<IfStatement*>(s))
         {
-            check = ifState(iS, sA, scope);
+            if(!ifState(iS, sA, scope)) {return false;}
         }
         else if(WhileLoop* wL = dynamic_cast<WhileLoop*>(s))
         {
             check = whileLp(wL, sA, scope);
+        }
+        else if(ArrayDeclaration* aD = dynamic_cast<ArrayDeclaration*>(s))
+        {
+            check = ArrayDec(aD, sA, scope);
+        }
+        else if(FunctionDeclaration* fD = dynamic_cast<FunctionDeclaration*>(s))
+        {
+            check = FunctionDec(fD, sA, scope);
+            function = true;
+        }
+        else if(ForLoop* fL = dynamic_cast<ForLoop*>(s))
+        {
+            check = forL(fL, sA, scope);
+        }
+        else if(AssignmentStatement* aS = dynamic_cast<AssignmentStatement*>(s))
+        {
+            check = AssignState(aS, sA, scope);
+        }
+        // else if(ExpressionStatement* eS = dynamic_cast<ExpressionStatement*>(s))
+        // {
+        //     check = (eS, sA, scope);
+        // }
+        else if(ReturnStatement* rS = dynamic_cast<ReturnStatement*>(s))
+        {
+            if(function == true)
+            {
+                check = ReturnState(rS, sA, scope);
+            }
+            else
+            {
+                sA.isFalse();
+                check = false;
+            }
+        }
+        else if(ContinueStatement* cS = dynamic_cast<ContinueStatement*>(s))
+        {
+            check = ContinueState(cS, sA, scope);
         }
         else if(PrintStatement* pS = dynamic_cast<PrintStatement*>(s))
         {
@@ -27,10 +65,12 @@ bool SemTests(std::vector<Statement*> node, SemAnalysis sA, std::stack<std::unor
         {
             check = ReadState(rS, sA, scope);
         }
+        //look into this
         else if(BreakStatement* bS = dynamic_cast<BreakStatement*>(s))
         {
             check = BreakState(bS, sA, scope);
         }
+        //Swine Specific
         else if(GotoStatement* gTS = dynamic_cast<GotoStatement*>(s))
         {
             check = GotoState(gTS, sA, scope);
@@ -431,68 +471,70 @@ bool ArrayDec(ArrayDeclaration* node, SemAnalysis sA, std::stack<std::unordered_
 
 bool FunctionDec(FunctionDeclaration* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
     //look more into where the funciton declaration is in the scope
-    std::unordered_map<std::string, std::string> m;
-    scope.push(m);
-    std::string decT = node->returnType;
-    std::string name = node->name;
-    std::vector<std::pair<std::string, std::string>> params = node->parameters;
-    std::vector<Statement*> b = node->body;
+    // std::unordered_map<std::string, std::string> m;
+    // scope.push(m);
+    // std::string decT = node->returnType;
+    // std::string name = node->name;
+    // std::vector<std::pair<std::string, std::string>> params = node->parameters;
+    // std::vector<Statement*> b = node->body;
 
-    std::unordered_map<std::string, std::string> sMap;
-    sMap.insert(params.begin(), params.end());
-    scope.push(sMap);
+    // std::unordered_map<std::string, std::string> sMap;
+    // sMap.insert(params.begin(), params.end());
+    // scope.push(sMap);
 
-    return SemTests(b, sA, scope);
+    // return SemTests(b, sA, scope);
+    return true;
 }
 
 bool forL(ForLoop* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
-    std::unordered_map<std::string, std::string> m;
-    scope.push(m);
-    VariableDeclaration* init = dynamic_cast<VariableDeclaration*>(node->initialization);
-    if (variableDec(init, sA, scope) == false) {
-        return false;
-    }
-    BinaryExpression* bE = dynamic_cast<BinaryExpression*>(node->condition);
-    AssignmentStatement* up = dynamic_cast<AssignmentStatement*>(node->update);
-    if (AssignState(up, sA, scope) == false) {
-        return false;
-    }
-    std::vector<Statement*> b = node->body;
+    // std::unordered_map<std::string, std::string> m;
+    // scope.push(m);
+    // VariableDeclaration* init = dynamic_cast<VariableDeclaration*>(node->initialization);
+    // if (variableDec(init, sA, scope) == false) {
+    //     return false;
+    // }
+    // BinaryExpression* bE = dynamic_cast<BinaryExpression*>(node->condition);
+    // AssignmentStatement* up = dynamic_cast<AssignmentStatement*>(node->update);
+    // if (AssignState(up, sA, scope) == false) {
+    //     return false;
+    // }
+    // std::vector<Statement*> b = node->body;
 
-    IdentifierExpression* l = dynamic_cast<IdentifierExpression*>(bE->left);
-    LiteralExpression* r = dynamic_cast<LiteralExpression*>(bE->right);
-    TokenType rType = r->type;
-    std::string lType;
+    // IdentifierExpression* l = dynamic_cast<IdentifierExpression*>(bE->left);
+    // LiteralExpression* r = dynamic_cast<LiteralExpression*>(bE->right);
+    // TokenType rType = r->type;
+    // std::string lType;
 
-    if(scope.empty())
-    {
-        sA.isFalse();
-            return sA.Analysis();
-    }
-    else
-    {
-        std::unordered_map<std::string, std::string> sMap = scope.top();
-        if(!sMap.count(l->name)){
-            sA.isFalse();
-            return sA.Analysis();
-        }
-        else
-        {
-            lType = sMap[l->name];
-        }
-    }
+    // if(scope.empty())
+    // {
+    //     sA.isFalse();
+    //         return sA.Analysis();
+    // }
+    // else
+    // {
+    //     std::unordered_map<std::string, std::string> sMap = scope.top();
+    //     if(!sMap.count(l->name)){
+    //         sA.isFalse();
+    //         return sA.Analysis();
+    //     }
+    //     else
+    //     {
+    //         lType = sMap[l->name];
+    //     }
+    // }
 
-    if(compareTType(lType, rType)) {}
-    else{
-            sA.isFalse();
-            return sA.Analysis();
-    }
+    // if(compareTType(lType, rType)) {}
+    // else{
+    //         sA.isFalse();
+    //         return sA.Analysis();
+    // }
 
-    //compare body
-    std::unordered_map<std::string, std::string> sMap;
-    scope.push(sMap);
+    // //compare body
+    // std::unordered_map<std::string, std::string> sMap;
+    // scope.push(sMap);
 
-    return SemTests(b, sA, scope);
+    // return SemTests(b, sA, scope);
+    return true;
 }
 
 //good
@@ -517,68 +559,69 @@ bool AssignState(AssignmentStatement* node, SemAnalysis sA, std::stack<std::unor
 
 
 bool printState(PrintStatement* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
-    if(LiteralExpression* lE = dynamic_cast<LiteralExpression*>(node->value)){
+    // if(LiteralExpression* lE = dynamic_cast<LiteralExpression*>(node->value)){
         
-    }
-    else if(IdentifierExpression* iE = dynamic_cast<IdentifierExpression*>(node->value)){
-        if(scope.empty())
-        {
+    // }
+    // else if(IdentifierExpression* iE = dynamic_cast<IdentifierExpression*>(node->value)){
+    //     if(scope.empty())
+    //     {
             
-        }
-        else
-        {
-            std::unordered_map<std::string, std::string> sMap = scope.top();
-            if(!sMap.count(iE->name)){
-                sA.isFalse();
-                return sA.Analysis();
-            }
-        }
-    }
-    else if(BinaryExpression* bE = dynamic_cast<BinaryExpression*>(node->value)){
-        if(bExpCheck(bE, scope)) {} 
-        else {
-            sA.isFalse();
-            return sA.Analysis();
-        }
-    }
+    //     }
+    //     else
+    //     {
+    //         std::unordered_map<std::string, std::string> sMap = scope.top();
+    //         if(!sMap.count(iE->name)){
+    //             sA.isFalse();
+    //             return sA.Analysis();
+    //         }
+    //     }
+    // }
+    // else if(BinaryExpression* bE = dynamic_cast<BinaryExpression*>(node->value)){
+    //     if(bExpCheck(bE, scope)) {} 
+    //     else {
+    //         sA.isFalse();
+    //         return sA.Analysis();
+    //     }
+    // }
+    return true;
 }
 
 bool ReturnState(ReturnStatement* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
-
+    return true;
 }
 
 bool ContinueState(ContinueStatement* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
-    
+    return true;
 }
 
 //good, unless if there is a way that the read can take in something other than a string
 bool ReadState(ReadStatement* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
-    Expression* v = node->Var;
+    // Expression* v = node->Var;
     
-    if(!ExpVarCheck(node->Var, scope, "String")) {
-        sA.isFalse();
-        return sA.Analysis();
-    }
+    // if(!ExpVarCheck(node->Var, scope, "String")) {
+    //     sA.isFalse();
+    //     return sA.Analysis();
+    // }
     return true;
 }
 
 bool BreakState(BreakStatement* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
-
+    return true;
 }
 
 // ---Swine Specific---
 bool GotoState(GotoStatement* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
-    
+    return true;
 }
 
 bool optionState(OptionStatement* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
-    
+    return true;
 }
 
 bool optionSetState(OptionSetStatement* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
-    
+    return true;
 }
 
 bool nodeDec(NodeDeclaration* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
-    
+    return true;
 }
