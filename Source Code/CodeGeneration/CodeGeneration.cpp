@@ -181,6 +181,12 @@ std::string generateStatement(const Statement* statement, int indent) {
         return output;
     }
 
+    if (const ContinueStatement* contState = dynamic_cast<const ContinueStatement*>(statement)) {
+        std::string pad(indent * 4, ' ');
+        std::string output = pad + "continue;";
+        return output;
+    }
+
     // unknown node: report it instead of silently dropping it. Runtime Error to make it visable in the console
     throw std::runtime_error(std::string("generateStatement: unhandled node ") + typeid(*statement).name());
 }
