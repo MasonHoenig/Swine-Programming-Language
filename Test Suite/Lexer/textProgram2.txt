@@ -1,0 +1,7 @@
+function number scramble(variable number x, variable number y) {
+	varaible number toReturn = 0;
+
+	
+
+	return toReturn;
+}
