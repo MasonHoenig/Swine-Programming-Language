@@ -495,41 +495,24 @@ bool forL(ForLoop* node, SemAnalysis sA, std::stack<std::unordered_map<std::stri
     return SemTests(b, sA, scope);
 }
 
+//good
 bool AssignState(AssignmentStatement* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
     std::string name = node->identifier;
     std::string decT;
 
-    if(scope.empty())
-    {
-            
-    }
-    else
-    {
-        std::unordered_map<std::string, std::string> sMap = scope.top();
-        if(!sMap.count(name)){
-            sA.isFalse();
-            return sA.Analysis();
-        }
-        decT = sMap[name];
+    Expression* v = node->value;
+
+    if(!ExpVarCheck(v, scope, decT)){
+        sA.isFalse();
+        return sA.Analysis();
     }
 
-    if(LiteralExpression* lE = dynamic_cast<LiteralExpression*>(node))
-    {
-        TokenType actT = lE->type;
-        
-        if(!compareTType(decT, actT)) {
-            sA.isFalse();
-            return sA.Analysis();
-        }
+    if(!scopeNameCheck(name, scope)){
+        sA.isFalse();
+        return sA.Analysis();
     }
-    else if(BinaryExpression* bE = dynamic_cast<BinaryExpression*>(node))
-    {
-        if(!bExpCheck(bE, scope))
-        {
-            sA.isFalse();
-            return sA.Analysis();
-        }
-    }
+
+    return sA.Analysis();
 }
 
 
@@ -568,13 +551,15 @@ bool ContinueState(ContinueStatement* node, SemAnalysis sA, std::stack<std::unor
     
 }
 
+//good, unless if there is a way that the read can take in something other than a string
 bool ReadState(ReadStatement* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
     Expression* v = node->Var;
-
     
-    
-    std::string decT; //create this later, will have to come from where
-    return ExpVarCheck(node->Var, scope, decT);
+    if(!ExpVarCheck(node->Var, scope, "String")) {
+        sA.isFalse();
+        return sA.Analysis();
+    }
+    return true;
 }
 
 bool BreakState(BreakStatement* node, SemAnalysis sA, std::stack<std::unordered_map<std::string, std::string>> scope) {
