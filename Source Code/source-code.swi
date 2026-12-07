@@ -3,7 +3,6 @@ function number add(number x) {
 	return x;
 }
 
-
 function void start() {
 	print("Enter a number: ");
 	variable number x = 0;

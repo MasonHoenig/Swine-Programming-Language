@@ -117,7 +117,7 @@ std::string generateStatement(const Statement* statement, int indent) {
 
     if (const PrintStatement* printState = dynamic_cast<const PrintStatement*>(statement)) {
         std::string pad(indent * 4, ' ');
-        std::string value;
+        std::string value = "";
 
         const LiteralExpression* literal = dynamic_cast<const LiteralExpression*>(printState->value);
         if (literal && literal->type == TokenType::Word) {
@@ -142,7 +142,7 @@ std::string generateStatement(const Statement* statement, int indent) {
     if (const FunctionDeclaration* funcState = dynamic_cast<const FunctionDeclaration*>(statement)) {
         bool isEntry = (funcState->name == "start");
 
-        std::string output;
+        std::string output = "";
         if (isEntry) {
             output += "int main() {\n";
         }
@@ -183,15 +183,88 @@ std::string generateStatement(const Statement* statement, int indent) {
 
     if (const ContinueStatement* contState = dynamic_cast<const ContinueStatement*>(statement)) {
         std::string pad(indent * 4, ' ');
-        std::string output = pad + "continue;";
+        std::string output = pad + "continue;\n";
         return output;
     }
 
+    if  ( // if swine-specific type
+        dynamic_cast<const GotoStatement *>(statement) ||
+        dynamic_cast<const OptionStatement *>(statement) ||
+        dynamic_cast<const OptionSetStatement *>(statement) ||
+        dynamic_cast<const NodeDeclaration *>(statement)
+        )
+    {
+        std::string pad(indent * 4, ' ');
+        std::string output;
+        output = generateSwineSpecific(statement,indent);
+        return output;
+    }
     // unknown node: report it instead of silently dropping it. Runtime Error to make it visable in the console
     throw std::runtime_error(std::string("generateStatement: unhandled node ") + typeid(*statement).name());
 }
 
-// std::string generateSwineSpecific () { } 
+std::string generateSwineSpecific (const Statement* statement, int indent) { 
+    
+    std::string pad(indent * 4, ' ');
+    std::string output = "";
+
+    if (const GotoStatement* gotoState = dynamic_cast<const GotoStatement *>(statement)) {
+        //return pad + "/*Placeholder for GotoStatement*/\n";
+        return pad + gotoState->destinationNode + "();\n"; 
+    }
+    
+    if (const OptionStatement* optState = dynamic_cast<const OptionStatement *>(statement)){
+        //return pad + "/*Placeholder for OptionStatement*/\n";
+        output += pad + "std::cout << " + generateExpression(optState->displayText) + "<< std::endl;\n";
+        output += pad + optState->transition->destinationNode + "();\n";
+        return output;
+    }
+
+    if (const OptionSetStatement* optSetState = dynamic_cast<const OptionSetStatement *>(statement)){
+        //output += pad + "default:\n" + pad + "    std::cout << \"Invalid input. Try again.\\n\";";
+        output += pad + "{\n"; //Create a scope to prevent collision of variables in the instance of multiple optionsets.
+        output += pad + "bool _OptionSetBoolean = true;\n";
+        output += pad + "std::string _c;\n";
+        output += pad + "while (_OptionSetBoolean) {\n";
+        output += pad + "    std::cout << \"";
+        for(size_t i = 0; i < optSetState->body.size(); i++){
+            output += pad + "    " + std::to_string(i) + ": option "+ std::to_string(i) + "\\n";
+        }
+        output += "\";\n";
+        output += pad + "    std::cout << \"Enter your decision:\";\n";
+        output += pad + "    getline(std::cin,_c);\n";
+        output += pad + "    try {\n";
+        output += pad + "        int _number = std::stoi(_c);\n";
+        output += pad + "    } catch (const std::invalid_argument&) {\n";
+        output += pad + "        std::cout << \"Invalid input. Try again.\\n\";\n";
+        output += pad + "        continue;\n";
+        output += pad + "    }\n";
+        output += pad + "    int _number = std::stoi(_c);\n";
+        output += pad + "    switch(_number) {\n";
+        for (size_t i = 0; i < optSetState->body.size(); i++){
+            output += pad + "    case" + std::to_string(i) + ":\n";
+            output += generateStatement(optSetState->body[i],indent+1);
+            output += pad + "    break;\n";
+        }
+        output += pad + "    default:\n";
+        output += pad + "        std::cout <<\"Invalid input. Try again.\\n\";\n";
+        output += pad + "    }\n";
+        output += pad + "}\n";
+        output += pad + "}\n";
+    }
+
+    if (const NodeDeclaration* nodeDec = dynamic_cast<const NodeDeclaration *>(statement))
+    {
+        //return pad + "/*Placeholder for NodeDeclaration*/\n";
+        output += "void " + nodeDec->nodeName + "(){\n";
+        output += generateBlock(nodeDec->body,indent);
+        output += "}\n";
+        
+        return output;
+    }
+
+    throw std::runtime_error(std::string("generateSwineSpecific: unhandled node ") + typeid(*statement).name());
+} 
 
 // helper for ifs, loops, etc.
 std::string generateBlock(const std::vector<Statement*>& body, int indent) {
