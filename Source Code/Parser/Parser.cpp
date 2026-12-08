@@ -102,10 +102,10 @@ Statement* Parser::parseStatement() {
             return parseWhileLoop();
         }
         else if (peek().value == "variable" || peek().value == "constant") {
-            if (peekNext().value == "array") { // check if array
-                return parseArrayDeclaration();
-            }
             return parseVariableDeclaration();
+        }
+        else if (peek().value == "array") { // check if array
+            return parseArrayDeclaration();
         }
         else if (peek().value == "if"){
             return parseIfStatement();
