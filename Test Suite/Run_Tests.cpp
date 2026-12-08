@@ -5,7 +5,7 @@
 #include "Code Generation/Tests.cpp"
 #include "Lexer/Tests.cpp"
 #include "Parser/Tests.cpp"
-#include "Semantic Analysis/Tests.cpp"
+#include "SemanticAnalysis/Tests.cpp"
 
 void runTests(){
     testReturn testArray[2];

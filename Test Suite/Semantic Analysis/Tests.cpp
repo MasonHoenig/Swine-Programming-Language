@@ -1,6 +1,6 @@
 // An example test suite file
 #include "../Run_Tests.h"
-#include "../../Source Code/Semantic Analysis/SemanticAnalysis.h"
+#include "../../Source Code/SemanticAnalysis/SemanticAnalysis.h"
 //#include "../../Source Code/Parser/AST.h"
 //#include "../../Source Code/Lexer/Lexer.cpp"
 //#include "../../Source Code/Parser/Parser.cpp"

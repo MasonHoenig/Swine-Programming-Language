@@ -85,10 +85,8 @@ std::vector<Token> RunLexerProgram(const std::string& filePath) {
                 vars.push_back(newLine[3].value);
             }*/
             if (newLine.size() >= 3 && newLine[0].type == TokenType::Keyword) {
-                if (newLine[0].value == "variable" && newLine[2].type == TokenType::VarName) {
+                if ((newLine[0].value == "variable" || newLine[0].value == "array") && newLine[2].type == TokenType::VarName) {
                     vars.push_back(newLine[2].value);
-                } else if (newLine[1].type == TokenType::Keyword && newLine[1].value == "array" && newLine[3].type == TokenType::VarName) {
-                    vars.push_back(newLine[3].value);
                 } else if (newLine[0].value == "function" && newLine[2].type == TokenType::VarName) {
                     vars.push_back(newLine[2].value);
                     for (int i = 3; i < newLine.size(); ++i) {
