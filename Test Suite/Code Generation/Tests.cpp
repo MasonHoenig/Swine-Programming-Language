@@ -9,8 +9,8 @@ void testVariableDeclaration(Program *program, std::vector<std::string> *errors,
 {
     //Initialize the declarations vector state to represent the test state.
     VariableDeclaration *varDecl = new VariableDeclaration();
-    varDecl->varType = "number";
     varDecl->identifier = "x";
+    varDecl->varType = "number";
 
     LiteralExpression *literal1 = new LiteralExpression();
     literal1->value = "5";

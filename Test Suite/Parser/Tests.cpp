@@ -1,6 +1,6 @@
 // An example test suite file
-#include "Test Suite/Run_Tests.h"
-#include "Source Code/Parser/Parser.h"
+#include "../Run_Tests.h"
+#include "../../Source Code/Parser/Parser.h"
 // Return the number of tests passed and failed. All error reporting should be handled by adding the error message to the provided vector.
 
 //-----Test 1----- 
