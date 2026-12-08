@@ -61,68 +61,79 @@ std::vector<Token> RunLexerProgram(const std::string& filePath) {
     int line = 1;
     std::string programLine;
     std::vector<std::string> vars;
-    std::ifstream file(filePath);
     bool commenting = false;
     bool hasUnknownToken = false;
 
-    if (file.is_open()) {
-        while (getline(file, programLine)) {
-            std::vector<Token> newLine = RunLexerLine(programLine, line, tokenSet.size(), commenting, vars, hasUnknownToken);
-            if (newLine.size() > 0 && newLine.back().type == TokenType::UnclosedComment) {
-                commenting = true;
-                newLine.pop_back();
-            }
-            else {
-                commenting = false;
-            }
-
-            /*if (newLine.size() >= 3 && newLine[0].type == TokenType::Keyword && (newLine[0].value == "variable" || newLine[0].value == "function")) {
-                size_t nameIdx = (newLine[1].value == "array") ? 3 : 2;
-                if (newLine.size() > nameIdx && newLine[nameIdx].type == TokenType::VarName) {
-                    vars.push_back(newLine[nameIdx].value);
+    try {
+        std::ifstream file(filePath);
+        if (file.is_open()) {
+            while (getline(file, programLine)) {
+                std::vector<Token> newLine = RunLexerLine(programLine, line, tokenSet.size(), commenting, vars, hasUnknownToken);
+                if (newLine.size() > 0 && newLine.back().type == TokenType::UnclosedComment) {
+                    commenting = true;
+                    newLine.pop_back();
                 }
-            } else if (newLine.size() >= 3 && newLine[1].type == TokenType::Keyword && newLine[1].value == "array" && newLine[3].type == TokenType::VarName) {
-                vars.push_back(newLine[3].value);
-            }*/
-            if (newLine.size() >= 3 && newLine[0].type == TokenType::Keyword) {
-                if ((newLine[0].value == "variable" || newLine[0].value == "array") && newLine[2].type == TokenType::VarName) {
-                    vars.push_back(newLine[2].value);
-                //} else if (newLine[1].type == TokenType::Keyword && newLine[1].value == "array" && newLine[3].type == TokenType::VarName) {
-                    //vars.push_back(newLine[3].value);
-                } else if (newLine[0].value == "function" && newLine[2].type == TokenType::VarName) {
-                    vars.push_back(newLine[2].value);
-                    for (int i = 3; i < newLine.size(); ++i) {
-                        if (newLine[i].type == TokenType::VarName) {
-                            vars.push_back(newLine[i].value);
-                        }
+                else {
+                    commenting = false;
+                }
+
+                /*if (newLine.size() >= 3 && newLine[0].type == TokenType::Keyword && (newLine[0].value == "variable" || newLine[0].value == "function")) {
+                    size_t nameIdx = (newLine[1].value == "array") ? 3 : 2;
+                    if (newLine.size() > nameIdx && newLine[nameIdx].type == TokenType::VarName) {
+                        vars.push_back(newLine[nameIdx].value);
                     }
-                } else if (newLine[0].value == "for") {
-                    for (int i = 1; i < newLine.size(); ++i) {
-                        if (newLine[i].type == TokenType::VarName) {
-                            vars.push_back(newLine[i].value);
+                } else if (newLine.size() >= 3 && newLine[1].type == TokenType::Keyword && newLine[1].value == "array" && newLine[3].type == TokenType::VarName) {
+                    vars.push_back(newLine[3].value);
+                }*/
+                if (newLine.size() >= 3 && newLine[0].type == TokenType::Keyword) {
+                    if ((newLine[0].value == "variable" || newLine[0].value == "array") && newLine[2].type == TokenType::VarName) {
+                        vars.push_back(newLine[2].value);
+                    //} else if (newLine[1].type == TokenType::Keyword && newLine[1].value == "array" && newLine[3].type == TokenType::VarName) {
+                        //vars.push_back(newLine[3].value);
+                    } else if (newLine[0].value == "function" && newLine[2].type == TokenType::VarName) {
+                        vars.push_back(newLine[2].value);
+                        for (int i = 3; i < newLine.size(); ++i) {
+                            if (newLine[i].type == TokenType::VarName) {
+                                vars.push_back(newLine[i].value);
+                            }
                         }
+                    } else if (newLine[0].value == "for") {
+                        for (int i = 1; i < newLine.size(); ++i) {
+                            if (newLine[i].type == TokenType::VarName) {
+                                vars.push_back(newLine[i].value);
+                            }
+                        }
+                    } else if (newLine[0].value == "Node" && newLine[1].type == TokenType::VarName) {
+                        vars.push_back(newLine[1].value);
                     }
-                } else if (newLine[0].value == "Node" && newLine[1].type == TokenType::VarName) {
+                } else if (newLine.size() >= 2 && newLine[0].type == TokenType::Keyword && newLine[0].value == "Node" && newLine[1].type == TokenType::VarName) {
                     vars.push_back(newLine[1].value);
                 }
-            } else if (newLine.size() >= 2 && newLine[0].type == TokenType::Keyword && newLine[0].value == "Node" && newLine[1].type == TokenType::VarName) {
-                vars.push_back(newLine[1].value);
+
+                tokenSet.insert(tokenSet.end(), newLine.begin(), newLine.end());
+
+                line++;
             }
-
-            tokenSet.insert(tokenSet.end(), newLine.begin(), newLine.end());
-
-            line++;
         }
-    }
 
-    int finalOff = tokenSet.size() + 1;
-    SourceLocation endFileLocation = { line, 0, finalOff };
-    tokenSet.emplace_back(TokenType::EndFileMarker, "0", endFileLocation);
+        if (hasUnknownToken) {
+            throw std::runtime_error("Unknown tokens found.");
+        }
 
-    if (hasUnknownToken) {
-        throw std::runtime_error("Unknown tokens found.");
+        int finalOff = tokenSet.size() + 1;
+        SourceLocation endFileLocation = { line, 0, finalOff };
+        tokenSet.emplace_back(TokenType::EndFileMarker, "0", endFileLocation);
+
+        return tokenSet;
     }
-    return tokenSet;
+    catch (const std::runtime_error& e) {
+        std::cerr << "Lexer Error: " << e.what() << std::endl;
+        throw;
+    }
+    catch (const std::exception& e) {
+        std::cerr << "Unexpected Error: " << e.what() << std::endl;
+        throw;
+    }
 }
 
 /*int main(int argc, char *argv[]){

@@ -1,0 +1,9 @@
+variable word prompt = "Enter a decminal.";
+variable decimal userIn = 0;
+variable bool toHigh = false;
+
+print(prompt);
+read(userIn);
+if (userIn >= 10) {
+	toHigh = true;
+}

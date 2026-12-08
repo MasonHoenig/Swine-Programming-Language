@@ -40,7 +40,7 @@ struct Token {
     Token(TokenType t, const std::string& v, SourceLocation sl) :type(t), value(v), sourceLocal(sl) {}
 };
 
-std::vector<Token> RunLexerProgram(const std::string& filePath);
+//std::vector<Token> RunLexerProgram(const std::string& filePath);
 
 class LexicalAnalyzer {
 private:
@@ -264,7 +264,7 @@ public:
                 else if (boolTypes.find(word) != boolTypes.end()) {
                     tokens.emplace_back(TokenType::BoolValue, word, newSL);
                 }
-                else if ((tokens.size() > 0 && (tokens.back().type == TokenType::VarType || tokens.back().type == TokenType::Comparison || (tokens.back().type == TokenType::Keyword && tokens.back().value == "Node")))) {
+                else if ((tokens.size() > 0 && (tokens.back().type == TokenType::VarType || tokens.back().type == TokenType::Comparison || (tokens.back().type == TokenType::Keyword && (tokens.back().value == "Node" || tokens.back().value == "Goto"))))) {
                     tokens.emplace_back(TokenType::VarName, word, newSL);
                 }
                 else {

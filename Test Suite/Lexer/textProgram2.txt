@@ -1,7 +1,20 @@
 function number scramble(variable number x, variable number y) {
-	varaible number toReturn = 0;
+	variable number toReturn = 0;
 
-	
+	//idk man I'm tired 
+	for (variable number i = y, i <= y + x, i = i + 1) {
+		if (i % 3 == 0) {
+			toReturn = toReturn + x;
+		} else if (i % 3 == 1) {
+			toReturn = toReturn * y;
+		} else {
+			toReturn = toReturn - (x + y);
+		}
+	}
+
+	/* just gotta test
+	multi line
+	comments*/
 
 	return toReturn;
 }
