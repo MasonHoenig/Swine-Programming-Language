@@ -4,7 +4,6 @@ cd /d "%~dp0"
 
 if "%~1"=="" (
   echo Usage: build.bat ^<input-file^>
-  echo Example: build.bat testInput.swi
   exit /b 1
 )
 

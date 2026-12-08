@@ -13,6 +13,7 @@ std::string mapType(const std::string& type) {
 }
 
 // ---Expression Generation---
+// 
 // Takes Expression*, figures out what concrete type it is, and returns a string representing the complete expression.
 std::string generateExpression(const Expression* expr) {
 
@@ -72,7 +73,7 @@ std::string generateStatement(const Statement* statement, int indent) {
     }
 
     if (const IfStatement* ifState = dynamic_cast<const IfStatement*>(statement)) {
-        return generateIf(ifState, indent);
+        return generateIf(ifState, indent, false, generateStatement);
     }
 
     if (const WhileLoop* whileState = dynamic_cast<const WhileLoop*>(statement)) {
@@ -181,7 +182,7 @@ std::string generateStatement(const Statement* statement, int indent) {
         return output;
     }
 
-    if (const ContinueStatement* contState = dynamic_cast<const ContinueStatement*>(statement)) {
+    if (dynamic_cast<const ContinueStatement*>(statement)) {
         std::string pad(indent * 4, ' ');
         std::string output = pad + "continue;\n";
         return output;
@@ -203,70 +204,30 @@ std::string generateStatement(const Statement* statement, int indent) {
     throw std::runtime_error(std::string("generateStatement: unhandled node ") + typeid(*statement).name());
 }
 
-std::string generateSwineSpecific (const Statement* statement, int indent) { 
-    
+// ----------- Generation Helpers -----------
+
+std::string generateIf(const IfStatement* node, int indent, bool isElseIf, StatementGenerator generator) {
     std::string pad(indent * 4, ' ');
-    std::string output = "";
+    std::string output = isElseIf ? " else " : pad;
+    output += "if (" + generateCondition(node->condition) + ") {\n";
 
-    if (const GotoStatement* gotoState = dynamic_cast<const GotoStatement *>(statement)) {
-        //return pad + "/*Placeholder for GotoStatement*/\n";
-        return pad + gotoState->destinationNode + "();\n"; 
-    }
-    
-    if (const OptionStatement* optState = dynamic_cast<const OptionStatement *>(statement)){
-        //return pad + "/*Placeholder for OptionStatement*/\n";
-        output += pad + "std::cout << " + generateExpression(optState->displayText) + "<< std::endl;\n";
-        output += pad + optState->transition->destinationNode + "();\n";
-        return output;
-    }
+    for (const Statement* statement : node->thenBranch)
+        output += generator(statement, indent + 1);
+    output += pad + "}";
 
-    if (const OptionSetStatement* optSetState = dynamic_cast<const OptionSetStatement *>(statement)){
-        //output += pad + "default:\n" + pad + "    std::cout << \"Invalid input. Try again.\\n\";";
-        output += pad + "{\n"; //Create a scope to prevent collision of variables in the instance of multiple optionsets.
-        output += pad + "bool _OptionSetBoolean = true;\n";
-        output += pad + "std::string _c;\n";
-        output += pad + "while (_OptionSetBoolean) {\n";
-        output += pad + "    std::cout << \"";
-        for(size_t i = 0; i < optSetState->body.size(); i++){
-            output += pad + "    " + std::to_string(i) + ": option "+ std::to_string(i) + "\\n";
-        }
-        output += "\";\n";
-        output += pad + "    std::cout << \"Enter your decision:\";\n";
-        output += pad + "    getline(std::cin,_c);\n";
-        output += pad + "    try {\n";
-        output += pad + "        int _number = std::stoi(_c);\n";
-        output += pad + "    } catch (const std::invalid_argument&) {\n";
-        output += pad + "        std::cout << \"Invalid input. Try again.\\n\";\n";
-        output += pad + "        continue;\n";
-        output += pad + "    }\n";
-        output += pad + "    int _number = std::stoi(_c);\n";
-        output += pad + "    switch(_number) {\n";
-        for (size_t i = 0; i < optSetState->body.size(); i++){
-            output += pad + "    case" + std::to_string(i) + ":\n";
-            output += generateStatement(optSetState->body[i],indent+1);
-            output += pad + "    break;\n";
-        }
-        output += pad + "    default:\n";
-        output += pad + "        std::cout <<\"Invalid input. Try again.\\n\";\n";
-        output += pad + "    }\n";
-        output += pad + "}\n";
-        output += pad + "}\n";
-    }
+    if (node->elseBranch.empty())
+        return output + "\n";
 
-    if (const NodeDeclaration* nodeDec = dynamic_cast<const NodeDeclaration *>(statement))
-    {
-        //return pad + "/*Placeholder for NodeDeclaration*/\n";
-        output += "void " + nodeDec->nodeName + "(){\n";
-        output += generateBlock(nodeDec->body,indent);
-        output += "}\n";
-        
-        return output;
-    }
+    if (node->elseBranch.size() == 1)
+        if (IfStatement* nested = dynamic_cast<IfStatement*>(node->elseBranch[0]))
+            return output + generateIf(nested, indent, true, generator);
 
-    throw std::runtime_error(std::string("generateSwineSpecific: unhandled node ") + typeid(*statement).name());
-} 
+    output += " else {\n";
+    for (const Statement* statement : node->elseBranch)
+        output += generator(statement, indent + 1);
+    return output + pad + "}\n";
+}
 
-// helper for ifs, loops, etc.
 std::string generateBlock(const std::vector<Statement*>& body, int indent) {
     std::string output;
     for (const Statement* statement : body)
@@ -282,27 +243,122 @@ std::string generateCondition(const Expression* expr) {
     return generateExpression(expr);
 }
 
-std::string generateIf(const IfStatement* node, int indent, bool isElseIf) {
+// ----------- Swine Specific Helpers -----------
+
+// Collects options and actions from an OptionSetStatement, generating C++ code for the option selection loop.
+static std::string generateOption(const Statement* stmt, int indent) {
     std::string pad(indent * 4, ' ');
-    std::string output = isElseIf ? " else " : pad;
-    output += "if (" + generateCondition(node->condition) + ") {\n";
+    std::string output;
 
-    for (const Statement* statement : node->thenBranch)     // then branch handles boolean operations, no need for explicate calls here
-        output += generateStatement(statement, indent + 1);
-    output += pad + "}";
-    
-    if (node->elseBranch.empty())
-        return output + "\n";
+    if (const OptionStatement* optState = dynamic_cast<const OptionStatement*>(stmt)) {
+        output += pad + "_labels.push_back(\"" + generateExpression(optState->displayText) + "\");\n";
+        // Check if there is a goto or if function should break
+        if (optState->transition) {
+            output += pad + "_actions.push_back([&]() { _transitioned = true; "
+                + optState->transition->destinationNode + "(); });\n";
+        }
+        else {
+            output += pad + "_actions.push_back([&]() {});\n";
+        }
+        return output;
+    }
 
-    if (node->elseBranch.size() == 1)
-        if (IfStatement* nested = dynamic_cast<IfStatement*>(node->elseBranch[0]))
-            return output + generateIf(nested, indent, true);   // recursion for else-if
+    if (const IfStatement* ifs = dynamic_cast<const IfStatement*>(stmt))
+        return generateIf(ifs, indent, false, generateOption);
 
-    output += " else {\n";
-    for (const Statement* statement : node->elseBranch)
-        output += generateStatement(statement, indent + 1);
-    return output + pad + "}\n";
+    throw std::runtime_error("OptionSet may only contain Option or if statements");
 }
+
+std::string generateSwineSpecific (const Statement* statement, int indent) { 
+    
+    std::string pad(indent * 4, ' ');
+    std::string output = "";
+
+    if (const GotoStatement* gotoState = dynamic_cast<const GotoStatement *>(statement)) {
+        return pad + gotoState->destinationNode + "();\n" + pad + "return;\n";
+    }
+    
+    if (const OptionStatement* optionState = dynamic_cast<const OptionStatement *>(statement)){
+        output += pad + "std::cout << " + generateExpression(optionState->displayText) + "<< std::endl;\n";
+
+        if (optionState->transition) {
+            output += pad + optionState->transition->destinationNode + "();\n";
+			output += pad + "return;\n";
+        }
+        return output;
+    }
+
+    if (const OptionSetStatement* optionSetState = dynamic_cast<const OptionSetStatement *>(statement)){
+        output += "{\n";
+        output += pad + "std::vector<std::string> _labels;\n";
+        output += pad + "std::vector<std::function<void()>> _actions;\n";
+        output += pad + "bool _transitioned = false;\n";
+
+        for (const Statement* statement : optionSetState->body)
+            output += generateOption(statement, indent + 1);
+
+        output += pad + "while (true) {\n";
+        output += pad + "    for (size_t i = 0; i < _labels.size(); i++) {\n";
+        output += pad + "        std::cout << (i + 1) << \": \" << _labels[i] << \"\\n\";\n";
+        output += pad + "    }\n";
+        output += pad + "    std::cout << \"Enter your decision: \";\n";
+        output += pad + "    std::string input;\n\n";
+        output += pad + "    if (!std::getline(std::cin, input)) return;\n";
+        output += pad + "    int choice = 0;\n";
+        output += pad + "    try {\n";
+        output += pad + "        choice = std::stoi(input);\n";
+        output += pad + "    } catch (const std::exception&) {\n";
+        output += pad + "        std::cout << \"Invalid input. Try again.\\n\";\n";
+        output += pad + "    continue;\n";
+        output += pad + "    }\n";
+        output += pad + "    if (choice < 1 || choice > (int)_actions.size()) {\n";
+        output += pad + "        std::cout << \"Invalid input. Try again.\\n\";\n";
+        output += pad + "        continue;\n";
+        output += pad + "    }\n";
+        output += pad + "    _actions[choice - 1]();\n";
+        output += pad + "    break;\n";
+        output += pad + "}\n";
+        output += pad + "if (_transitioned) return;\n";
+        output += "}\n";
+
+        return output;
+    }
+
+    if (const NodeDeclaration* nodeDecl = dynamic_cast<const NodeDeclaration*>(statement)) {
+        output += "void " + nodeDecl->nodeName + "() {\n";
+        output += generateBlock(nodeDecl->body, indent + 1);
+        output += "}\n\n";
+        return output;
+    }
+
+    throw std::runtime_error(std::string("generateSwineSpecific: unhandled node ") + typeid(*statement).name());
+} 
+
+// Generates all Node and function declarations so they can be called before their definitions.
+std::string generateDeclarations(const std::vector<Statement*>& statements) {
+    std::string output = "// Forward declarations\n";
+    for (const Statement* statement : statements) {
+        if (const NodeDeclaration* nodeDec = dynamic_cast<const NodeDeclaration*>(statement)) {
+            output += "void " + nodeDec->nodeName + "();\n";
+        }
+		if (const FunctionDeclaration* funcDec = dynamic_cast<const FunctionDeclaration*>(statement)) {
+            if (funcDec->name != "start") {
+                output += mapType(funcDec->returnType) + " " + funcDec->name + "(";
+                for (size_t i = 0; i < funcDec->parameters.size(); i++) {
+                    const auto& param = funcDec->parameters[i];
+                    output += mapType(param.first) + " " + param.second;
+                    if (i < funcDec->parameters.size() - 1)
+                        output += ", ";
+                }
+                output += ");\n";
+            }
+		}
+    }
+    output += "\n";
+    return output;
+}
+
+// ----------- Main Generation Functions -----------
 
 void handleStatement(Statement* statement, std::ofstream* output, int indent = 1) {
     *output << generateStatement(statement, indent);
@@ -316,9 +372,16 @@ std::string GenerateCode(const Program* program) {
         std::cerr << "Unable to open output file: " << outputPath << "\n";
         exit(EXIT_FAILURE);
     }
-	outputFile << "#include <iostream>\n"
-		<< "#include <array>\n"
-		<< "#include <string>\n\n";
+    outputFile << "#include <iostream>\n"
+        << "#include <array>\n"
+        << "#include <string>\n"
+        << "#include <vector>\n"
+        << "#include <functional>\n"
+        << "#include <exception>\n"
+        << "#include <stdexcept>\n"
+        << "#include <cstddef>\n\n";
+
+    outputFile << generateDeclarations(program->declarations);
 
     for (auto* statement : program->declarations) {
         handleStatement(statement, &outputFile);
