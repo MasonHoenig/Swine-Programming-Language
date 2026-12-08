@@ -13,6 +13,12 @@ class SemAnalysis {
         ASTNode node;
         std::string fMessage;
         std::stack<std::unordered_map<std::string, std::string>> Scope;//in map, std::string is variable name, second std::string is the variable type
+        std::unordered_map<std::string, std::string> fScope; //A scope of all the functions in the program
+        std::unordered_map<std::string, std::string> nScope; //A scope of all the nodes in the program
+        bool inFunct;
+        bool inLp;
+        bool inNd;
+        bool inOpSetSt;
 
     public:
 
@@ -21,13 +27,80 @@ class SemAnalysis {
             fMessage = "Semantic Analysis Error!";
         }
 
-        bool Analysis(){ return analysis;}
+        void addScope() {
+            std::unordered_map<std::string, std::string> m;
+            Scope.push(m);
+        }
 
-        std::stack<std::unordered_map<std::string, std::string>> Sc() {
+        void addToScope(std::string name, std::string type){
+            std::unordered_map<std::string, std::string> m = Scope.top();
+            m[name] = type;
+        }
+
+        void inFunction() {
+            inFunct = true;
+            addScope();
+        }
+        void outFunction() {
+            inFunct = false;
+            Scope.pop();
+        }
+
+        void inLoop() {
+            inLp = true;
+            addScope();
+        }
+        void outLoop() {
+            inLp = false;
+            Scope.pop();
+        }
+
+        void inNode() {
+            inNd = true;
+            addScope();
+        }
+        void outNode() {
+            inNd = false;
+            Scope.pop();
+        }
+
+        void inOptionSet() {
+            inOpSetSt = true;
+            addScope();
+        }
+        void outOptionSet() {
+            inOpSetSt = false;
+            Scope.pop();
+        }
+
+        bool Analysis(){ return analysis;}
+        bool IsFunction(){ return inFunct;}
+        bool IsLoop(){ return inLp;}
+        bool IsNode(){ return inNd;}
+        bool IsOpSetSt(){ return inOpSetSt;}
+
+        ASTNode getNode(){
+            return node;
+        }
+
+        std::stack<std::unordered_map<std::string, std::string>> getScope() {
             return Scope;
         }
 
-        SemAnalysis(Program* node);
+        std::unordered_map<std::string, std::string> getfScope(){
+            return fScope;
+        }
+
+        std::unordered_map<std::string, std::string> getnScope(){
+            return nScope;
+        }
+
+        SemAnalysis(Program* node){
+            inFunct = false;
+            inLp = false;
+            inNd = false;
+            inOpSetSt = false;
+        };
 };
 
 bool runSemTests(Program *node);
