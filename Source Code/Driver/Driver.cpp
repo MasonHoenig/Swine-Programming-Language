@@ -22,28 +22,31 @@ int RunCompiler(const std::string& inputPath)
         Parser parser(tokens);
         ASTNode* ast = parser.Parse();
 
-        if (!ast) {
-            throw std::runtime_error("Parser returned empty AST.");
+        Program* program = dynamic_cast<Program*>(ast);
+        if (!program) {
+            throw std::runtime_error("AST root is not a Program.");
         }
+
         std::cout << "[SUCCESS] Parser completed.\n";
 
-        // 3. Run Code Generator
-        Program* program = dynamic_cast<Program*>(ast);
-
-        if (!program)
-        {
-            throw std::runtime_error("Failed to generate Program AST.");
+        // 3. Run Semantic Analysis
+        SemAnalysis sem(program);
+        if (!sem.Analysis()) {
+            throw std::runtime_error("Semantic analysis failed.");
         }
+        std::cout << "[SUCCESS] Semantic analysis completed.\n";
+
+        // 4. Run Code Generator
 
         std::string cppPath = GenerateCode(program);
 
         std::cout << "[SUCCESS] Code generation completed.\n";
 
-        // 4. Final confirmation
+        // 5. Final confirmation
         std::cout << "\nCompilation completed successfully!\n";
         std::cout << "C++ output file: " << cppPath << "\n";
 
-        //5.  CLANG
+        //6.  CLANG
         #ifdef _WIN32
             const std::string outExe = "output.exe";
             const std::string runCmd = "output.exe";
