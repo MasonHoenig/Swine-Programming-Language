@@ -1,50 +1,123 @@
-// An example test suite file
+// Parser test file
 #include "../Run_Tests.h"
 #include "../../Source Code/Parser/Parser.h"
-// Return the number of tests passed and failed. All error reporting should be handled by adding the error message to the provided vector.
+#include <iostream>
 
-//-----Test 1----- 
-// Source Code = x=1;
-void test1(int &passed, int &failed, std::vector<std::string> &errors){
-    // Call Parser script with above input and compare output with expected output above, update global vars
-    std::string expectedOutput = R"(Program
-└── VariableDeclaration
-    ├── Type: number
-    ├── Identifier: x
-    └── Initializer: LiteralExpression
-        └── Value: 1)";
-
-    std::string actualOutput = "Placeholder"; // Replace with myParser.PrintTree(tree)
-    std::string error = "Parser Test 1 (Number Declaration) output does not match";
-
-    if (expectedOutput == actualOutput){
-        passed += 1;
-    } else {
-        failed += 1;
-        errors.push_back(error);
-    }
-
-}
-
-//-----Test 1-2: Sprint 2 Goal----- 
-// Source Code = 
-// variable number x = 5;
-// while (x < 10) {
-//     x = x + 1;
-// }
-void test1_2(int &passed, int &failed, std::vector<std::string> &errors){
+testReturn parserTests(){
+    int passed = 0;
+    int failed = 0;
+    std::vector<std::string> errors = {};
     SourceLocation loc = {1, 1, 0};
 
     std::vector<Token> mockTokens = {
-        // variable number x = 5;
+        // Variable Declaration: variable number x = 5;
         Token(TokenType::Keyword, "variable", loc),
         Token(TokenType::VarType, "number", loc),
         Token(TokenType::VarName, "x", loc),
         Token(TokenType::Assign, "=", loc),
         Token(TokenType::Integer, "5", loc),
         Token(TokenType::Semicolon, ";", loc),
-        
-        // while (x < 10) {
+
+        // Constant Variable Declaration: constant variable decimal pi = 3.14;
+        Token(TokenType::Keyword, "constant", loc),
+        Token(TokenType::Keyword, "variable", loc),
+        Token(TokenType::VarType, "decimal", loc),
+        Token(TokenType::VarName, "pi", loc),
+        Token(TokenType::Assign, "=", loc),
+        Token(TokenType::Decimal, "3.14", loc),
+        Token(TokenType::Semicolon, ";", loc),
+
+        // Array Declaration: variable array number nums[3] = [1, 2, 3];
+        Token(TokenType::Keyword, "variable", loc),
+        Token(TokenType::Keyword, "array", loc),
+        Token(TokenType::VarType, "number", loc),
+        Token(TokenType::VarName, "nums", loc),
+        Token(TokenType::Parentheses, "[", loc),
+        Token(TokenType::Integer, "3", loc),
+        Token(TokenType::Parentheses, "]", loc),
+        Token(TokenType::Assign, "=", loc),
+        Token(TokenType::Parentheses, "[", loc),
+        Token(TokenType::Integer, "1", loc),
+        Token(TokenType::Comma, ",", loc),
+        Token(TokenType::Integer, "2", loc),
+        Token(TokenType::Comma, ",", loc),
+        Token(TokenType::Integer, "3", loc),
+        Token(TokenType::Parentheses, "]", loc),
+        Token(TokenType::Semicolon, ";", loc),
+
+        // Assignment + Unary + Array Access + Math: x = -nums[0] + 10;
+        Token(TokenType::VarName, "x", loc),
+        Token(TokenType::Assign, "=", loc),
+        Token(TokenType::Math, "-", loc),
+        Token(TokenType::VarName, "nums", loc),
+        Token(TokenType::Parentheses, "[", loc),
+        Token(TokenType::Integer, "0", loc),
+        Token(TokenType::Parentheses, "]", loc),
+        Token(TokenType::Math, "+", loc),
+        Token(TokenType::Integer, "10", loc),
+        Token(TokenType::Semicolon, ";", loc),
+
+        // Print Statement: print("Hello");
+        Token(TokenType::Keyword, "print", loc),
+        Token(TokenType::Parentheses, "(", loc),
+        Token(TokenType::Quote, "\"", loc),
+        Token(TokenType::Word, "Hello", loc),
+        Token(TokenType::Quote, "\"", loc),
+        Token(TokenType::Parentheses, ")", loc),
+        Token(TokenType::Semicolon, ";", loc),
+
+        // Read Statement: read(x);
+        Token(TokenType::Keyword, "read", loc),
+        Token(TokenType::Parentheses, "(", loc),
+        Token(TokenType::VarName, "x", loc),
+        Token(TokenType::Parentheses, ")", loc),
+        Token(TokenType::Semicolon, ";", loc),
+
+        // If / Else If / Else + English Logic (not, and, or):
+        // if (not false and x == 10) { print(x); } else if (x > 5 or x < 0) { x = 0; } else { x = 1; }
+        Token(TokenType::Keyword, "if", loc),
+        Token(TokenType::Parentheses, "(", loc),
+        Token(TokenType::Keyword, "not", loc),
+        Token(TokenType::BoolValue, "false", loc),
+        Token(TokenType::Keyword, "and", loc),
+        Token(TokenType::VarName, "x", loc),
+        Token(TokenType::Comparison, "==", loc),
+        Token(TokenType::Integer, "10", loc),
+        Token(TokenType::Parentheses, ")", loc),
+        Token(TokenType::Parentheses, "{", loc),
+        Token(TokenType::Keyword, "print", loc),
+        Token(TokenType::Parentheses, "(", loc),
+        Token(TokenType::VarName, "x", loc),
+        Token(TokenType::Parentheses, ")", loc),
+        Token(TokenType::Semicolon, ";", loc),
+        Token(TokenType::Parentheses, "}", loc),
+        Token(TokenType::Keyword, "else", loc),
+        Token(TokenType::Keyword, "if", loc),
+        Token(TokenType::Parentheses, "(", loc),
+        Token(TokenType::VarName, "x", loc),
+        Token(TokenType::Comparison, ">", loc),
+        Token(TokenType::Integer, "5", loc),
+        Token(TokenType::Keyword, "or", loc),
+        Token(TokenType::VarName, "x", loc),
+        Token(TokenType::Comparison, "<", loc),
+        Token(TokenType::Integer, "0", loc),
+        Token(TokenType::Parentheses, ")", loc),
+        Token(TokenType::Parentheses, "{", loc),
+        Token(TokenType::VarName, "x", loc),
+        Token(TokenType::Assign, "=", loc),
+        Token(TokenType::Integer, "0", loc),
+        Token(TokenType::Semicolon, ";", loc),
+        Token(TokenType::Parentheses, "}", loc),
+        Token(TokenType::Keyword, "else", loc),
+        Token(TokenType::Parentheses, "{", loc),
+        Token(TokenType::VarName, "x", loc),
+        Token(TokenType::Assign, "=", loc),
+        Token(TokenType::Integer, "1", loc),
+        Token(TokenType::Semicolon, ";", loc),
+        Token(TokenType::Parentheses, "}", loc),
+
+        // While Loop + Continue + Break:
+        // while (x < 10) { x = x + 1; continue; break; }
         Token(TokenType::Keyword, "while", loc),
         Token(TokenType::Parentheses, "(", loc),
         Token(TokenType::VarName, "x", loc),
@@ -52,40 +125,253 @@ void test1_2(int &passed, int &failed, std::vector<std::string> &errors){
         Token(TokenType::Integer, "10", loc),
         Token(TokenType::Parentheses, ")", loc),
         Token(TokenType::Parentheses, "{", loc),
-        
-        // x = x + 1;
         Token(TokenType::VarName, "x", loc),
         Token(TokenType::Assign, "=", loc),
         Token(TokenType::VarName, "x", loc),
         Token(TokenType::Math, "+", loc),
         Token(TokenType::Integer, "1", loc),
         Token(TokenType::Semicolon, ";", loc),
-        
-        // }
+        Token(TokenType::Keyword, "continue", loc),
+        Token(TokenType::Semicolon, ";", loc),
+        Token(TokenType::Keyword, "break", loc),
+        Token(TokenType::Semicolon, ";", loc),
         Token(TokenType::Parentheses, "}", loc),
-        
+
+        // For Loop: for (variable number i = 0, i < 5, i = i + 1) { print(i); }
+        Token(TokenType::Keyword, "for", loc),
+        Token(TokenType::Parentheses, "(", loc),
+        Token(TokenType::Keyword, "variable", loc),
+        Token(TokenType::VarType, "number", loc),
+        Token(TokenType::VarName, "i", loc),
+        Token(TokenType::Assign, "=", loc),
+        Token(TokenType::Integer, "0", loc),
+        Token(TokenType::Comma, ",", loc),
+        Token(TokenType::VarName, "i", loc),
+        Token(TokenType::Comparison, "<", loc),
+        Token(TokenType::Integer, "5", loc),
+        Token(TokenType::Comma, ",", loc),
+        Token(TokenType::VarName, "i", loc),
+        Token(TokenType::Assign, "=", loc),
+        Token(TokenType::VarName, "i", loc),
+        Token(TokenType::Math, "+", loc),
+        Token(TokenType::Integer, "1", loc),
+        Token(TokenType::Parentheses, ")", loc),
+        Token(TokenType::Parentheses, "{", loc),
+        Token(TokenType::Keyword, "print", loc),
+        Token(TokenType::Parentheses, "(", loc),
+        Token(TokenType::VarName, "i", loc),
+        Token(TokenType::Parentheses, ")", loc),
+        Token(TokenType::Semicolon, ";", loc),
+        Token(TokenType::Parentheses, "}", loc),
+
+        // Function Declaration + Return:
+        // function number add(variable number a, variable number b) { return a + b; }
+        Token(TokenType::Keyword, "function", loc),
+        Token(TokenType::VarType, "number", loc),
+        Token(TokenType::VarName, "add", loc),
+        Token(TokenType::Parentheses, "(", loc),
+        Token(TokenType::Keyword, "variable", loc),
+        Token(TokenType::VarType, "number", loc),
+        Token(TokenType::VarName, "a", loc),
+        Token(TokenType::Comma, ",", loc),
+        Token(TokenType::Keyword, "variable", loc),
+        Token(TokenType::VarType, "number", loc),
+        Token(TokenType::VarName, "b", loc),
+        Token(TokenType::Parentheses, ")", loc),
+        Token(TokenType::Parentheses, "{", loc),
+        Token(TokenType::Keyword, "return", loc),
+        Token(TokenType::VarName, "a", loc),
+        Token(TokenType::Math, "+", loc),
+        Token(TokenType::VarName, "b", loc),
+        Token(TokenType::Semicolon, ";", loc),
+        Token(TokenType::Parentheses, "}", loc),
+
+        // [Function Call (ExpressionStatement): add(x, 2);
+        Token(TokenType::VarName, "add", loc),
+        Token(TokenType::Parentheses, "(", loc),
+        Token(TokenType::VarName, "x", loc),
+        Token(TokenType::Comma, ",", loc),
+        Token(TokenType::Integer, "2", loc),
+        Token(TokenType::Parentheses, ")", loc),
+        Token(TokenType::Semicolon, ";", loc),
+
+        // Swine Node + OptionSet + Option + Goto + Nested If:
+        // Node Castle { print("Enter?"); OptionSet { Option("Go in") -> Goto Dungeon; if (x == 1) { Option("Stay"); } } }
+        Token(TokenType::Keyword, "Node", loc),
+        Token(TokenType::VarName, "Castle", loc),
+        Token(TokenType::Parentheses, "{", loc),
+        Token(TokenType::Keyword, "print", loc),
+        Token(TokenType::Parentheses, "(", loc),
+        Token(TokenType::Quote, "\"", loc),
+        Token(TokenType::Word, "Enter?", loc),
+        Token(TokenType::Quote, "\"", loc),
+        Token(TokenType::Parentheses, ")", loc),
+        Token(TokenType::Semicolon, ";", loc),
+        Token(TokenType::Keyword, "OptionSet", loc),
+        Token(TokenType::Parentheses, "{", loc),
+        Token(TokenType::Keyword, "Option", loc),
+        Token(TokenType::Parentheses, "(", loc),
+        Token(TokenType::Quote, "\"", loc),
+        Token(TokenType::Word, "Go in", loc),
+        Token(TokenType::Quote, "\"", loc),
+        Token(TokenType::Parentheses, ")", loc),
+        Token(TokenType::Math, "-", loc),
+        Token(TokenType::Comparison, ">", loc),
+        Token(TokenType::Keyword, "Goto", loc),
+        Token(TokenType::VarName, "Dungeon", loc),
+        Token(TokenType::Semicolon, ";", loc),
+        Token(TokenType::Keyword, "if", loc),
+        Token(TokenType::Parentheses, "(", loc),
+        Token(TokenType::VarName, "x", loc),
+        Token(TokenType::Comparison, "==", loc),
+        Token(TokenType::Integer, "1", loc),
+        Token(TokenType::Parentheses, ")", loc),
+        Token(TokenType::Parentheses, "{", loc),
+        Token(TokenType::Keyword, "Option", loc),
+        Token(TokenType::Parentheses, "(", loc),
+        Token(TokenType::Quote, "\"", loc),
+        Token(TokenType::Word, "Stay", loc),
+        Token(TokenType::Quote, "\"", loc),
+        Token(TokenType::Parentheses, ")", loc),
+        Token(TokenType::Semicolon, ";", loc),
+        Token(TokenType::Parentheses, "}", loc),
+        Token(TokenType::Parentheses, "}", loc),
+        Token(TokenType::Parentheses, "}", loc),
+
         Token(TokenType::EndFileMarker, "EOF", loc)
     };
 
+    //Parse the program
+
     Parser myParser(mockTokens);
-    ASTNode* tree = myParser.Parse();
+    ASTNode* root = myParser.Parse();
+    Program* prog = dynamic_cast<Program*>(root);
 
-    std::string actualOutput = myParser.PrintTree(tree);
+    // Helper function to check each top level AST node
 
-    std::string expectedOutput = R"(Program
-└── VariableDeclaration
+    auto checkNode = [&](size_t index, const std::string& testName, const std::string& expectedOutput){
+        if (!prog || index >= prog->declarations.size()){
+            failed += 1;
+            errors.push_back("Parser Test (" + testName + ") failed: node missing from AST");
+            return;
+        }
+
+        std::string actualOutput = myParser.PrintTree(prog->declarations[index]);
+
+        if (actualOutput == expectedOutput){
+            passed += 1;
+        }else{
+            failed += 1;
+            errors.push_back("Parser Test (" + testName + ") output does not match");
+        }
+    };
+
+    //syntax erros
+    if (myParser.getDiagnostics().empty()){
+        passed += 1;
+    } else {
+        failed += 1;
+        errors.push_back("Parser Test failed: Unexpected syntax error");
+    }
+
+    checkNode(0, "Variable Declaration", R"(└── VariableDeclaration
     ├── Type: number
     ├── Identifier: x
     └── Initializer: LiteralExpression
-        └── Value: 5
-└── WhileLoop
+        └── Value: 5)");
+
+    checkNode(1, "Constant Variable Declaration", R"(└── VariableDeclaration
+    ├── Modifier: constant
+    ├── Type: decimal
+    ├── Identifier: pi
+    └── Initializer: LiteralExpression
+        └── Value: 3.14)");
+    
+    checkNode(2, "Array Declaration", R"(└── ArrayDeclaration
+    ├── Type: number
+    ├── Identifier: nums
+    ├── Size: LiteralExpression
+        └── Value: 3
+    └── Elements: 
+        LiteralExpression
+        └── Value: 1
+        LiteralExpression
+        └── Value: 2
+        LiteralExpression
+        └── Value: 3
+)");
+
+    checkNode(3, "Assignment + Unary + Array Access", R"(└── AssignmentStatement
+    ├── Identifier: x
+    └── Value: 
+        BinaryExpression
+        ├── Left: UnaryExpression
+        ├── Operator: -
+        └── Right: ArrayAccessExpression
+        ├── ArrayName: nums
+        └── Index: LiteralExpression
+        └── Value: 0        ├── Operator: +
+        └── Right: LiteralExpression
+        └── Value: 10)");
+
+    checkNode(4, "Print Statement", R"(└── PrintStatement
+    └── Value: LiteralExpression
+        └── Value: Hello
+)");
+
+    checkNode(5, "Read Statement", R"(ReadStatement
+    └── Variable: IdentifierExpression (x)
+)");
+
+    checkNode(6, "If / Else If / Else + Logic", R"(└── IfStatement
+    ├── Condition: 
+        BinaryExpression
+        ├── Left: UnaryExpression
+        ├── Operator: not
+        └── Right: LiteralExpression
+        └── Value: false        ├── Operator: and
+        └── Right: BinaryExpression
+        ├── Left: IdentifierExpression (x)
+        ├── Operator: ==
+        └── Right: LiteralExpression
+        └── Value: 10
+    ├── ThenBranch: 
+        └── PrintStatement
+    └── Value: IdentifierExpression (x)
+
+    └── ElseBranch: 
+        └── IfStatement
+    ├── Condition: 
+        BinaryExpression
+        ├── Left: BinaryExpression
+        ├── Left: IdentifierExpression (x)
+        ├── Operator: >
+        └── Right: LiteralExpression
+        └── Value: 5        ├── Operator: or
+        └── Right: BinaryExpression
+        ├── Left: IdentifierExpression (x)
+        ├── Operator: <
+        └── Right: LiteralExpression
+        └── Value: 0
+    ├── ThenBranch: 
+        └── AssignmentStatement
+    ├── Identifier: x
+    └── Value: 
+        LiteralExpression
+        └── Value: 0    └── ElseBranch: 
+        └── AssignmentStatement
+    ├── Identifier: x
+    └── Value: 
+        LiteralExpression
+        └── Value: 1)");
+
+    checkNode(7, "While Loop + Continue + Break", R"(└── WhileLoop
     ├── Condition: 
     │   BinaryExpression
         ├── Left: IdentifierExpression (x)
         ├── Operator: <
         └── Right: LiteralExpression
-        └── Value: 10
-    └── Body: 
+        └── Value: 10    └── Body: 
         └── AssignmentStatement
     ├── Identifier: x
     └── Value: 
@@ -93,283 +379,86 @@ void test1_2(int &passed, int &failed, std::vector<std::string> &errors){
         ├── Left: IdentifierExpression (x)
         ├── Operator: +
         └── Right: LiteralExpression
-        └── Value: 1)";
-    
-    std::string error = "Parser Test 1-2 (While Loop & Assignment) output does not match";
+        └── Value: 1        └── ContinueStatement
+        └── BreakStatement
+)");
 
-    if (expectedOutput == actualOutput){
-        passed += 1;
-    } else {
-        failed += 1;
-        errors.push_back(error);
-    }
-}
-
-//-----Test 2----- 
-// Source Code = variable word z = "hello world!";
-void test2(int &passed, int &failed, std::vector<std::string> &errors){
-    std::string expectedOutput = R"(Program
-└── VariableDeclaration
-    ├── Type: word
-    ├── Identifier: z
+    checkNode(8, "For Loop", R"(└── ForLoop
+    ├── Init: 
+        └── VariableDeclaration
+    ├── Type: number
+    ├── Identifier: i
     └── Initializer: LiteralExpression
-        └── Value: "hello world!")";
-
-    std::string actualOutput = "Placeholder"; // Replace with myParser.PrintTree(tree)
-    std::string error = "Parser Test 2 (Word Declaration) output does not match";
-
-    if (expectedOutput == actualOutput){
-        passed += 1;
-    } else {
-        failed += 1;
-        errors.push_back(error);
-    }
-
-}
-
-//-----Test 3----- 
-// Source Code = variable number a = x + y * 2;
-void test3(int &passed, int &failed, std::vector<std::string> &errors){
-    std::string expectedOutput = R"(Program
-└── VariableDeclaration
-    ├── Type: number
-    ├── Identifier: a
-    └── Initializer: BinaryExpression
-        ├── Left: IdentifierExpression (x)
+        └── Value: 0    ├── Condition: 
+        BinaryExpression
+        ├── Left: IdentifierExpression (i)
+        ├── Operator: <
+        └── Right: LiteralExpression
+        └── Value: 5
+    ├── Update: 
+        └── AssignmentStatement
+    ├── Identifier: i
+    └── Value: 
+        BinaryExpression
+        ├── Left: IdentifierExpression (i)
         ├── Operator: +
-        └── Right: BinaryExpression
-            ├── Left: IdentifierExpression (y)
-            ├── Operator: *
-            └── Right: LiteralExpression (2))";
+        └── Right: LiteralExpression
+        └── Value: 1    └── Body: 
+        └── PrintStatement
+    └── Value: IdentifierExpression (i)
 
-    std::string actualOutput = "Placeholder"; // Replace with myParser.PrintTree(tree)
-    std::string error = "Parser Test 3 (Operator Precedence) output does not match";
+)");
 
-    if (expectedOutput == actualOutput){
-        passed += 1;
-    } else {
-        failed += 1;
-        errors.push_back(error);
-    }
-
-}
-
-//-----Test 4----- 
-// Source Code = if (health > 5) { x = 1; }
-void test4(int &passed, int &failed, std::vector<std::string> &errors){
-    std::string expectedOutput = R"(Program
-└── IfStatement
-    ├── Condition: BinaryExpression
-    │   ├── Left: IdentifierExpression (health)
-    │   ├── Operator: >
-    │   └── Right: LiteralExpression (5)
-    └── ThenBranch: 
-        └── BinaryExpression
-            ├── Left: IdentifierExpression (x)
-            ├── Operator: =
-            └── Right: LiteralExpression (1))";
-
-    std::string actualOutput = "Placeholder"; // Replace with myParser.PrintTree(tree)
-    std::string error = "Parser Test 4 (If Statement) output does not match";
-
-    if (expectedOutput == actualOutput){
-        passed += 1;
-    } else {
-        failed += 1;
-        errors.push_back(error);
-    }
-
-}
-
-//-----Test 5----- 
-// Source Code = while (x < 5) { x = x + 1; }
-void test5(int &passed, int &failed, std::vector<std::string> &errors){
-    std::string expectedOutput = R"(Program
-└── WhileLoop
-    ├── Condition: BinaryExpression
-    │   ├── Left: IdentifierExpression (x)
-    │   ├── Operator: <
-    │   └── Right: LiteralExpression (5)
+    checkNode(9, "Function Declaration + Return", R"(└── FunctionDeclaration (add)
+    ├── ReturnType: number
+    ├── Parameters: 
+    │   number a
+    │   number b
     └── Body: 
-        └── BinaryExpression
-            ├── Left: IdentifierExpression (x)
-            ├── Operator: =
-            └── Right: BinaryExpression
-                ├── Left: IdentifierExpression (x)
-                ├── Operator: +
-                └── Right: LiteralExpression (1))";
+        └── ReturnStatement
+    └── Value: 
+        BinaryExpression
+        ├── Left: IdentifierExpression (a)
+        ├── Operator: +
+        └── Right: IdentifierExpression (b)
+)");
 
-    std::string actualOutput = "Placeholder"; // Replace with myParser.PrintTree(tree)
-    std::string error = "Parser Test 5 (While Loop) output does not match";
+    checkNode(10, "Function Call Statement", R"(└── ExpressionStatement
+    └── Expression: 
+        FunctionCallExpression (add)
+        └── Arguments: 
+            IdentifierExpression (x)
 
-    if (expectedOutput == actualOutput){
-        passed += 1;
-    } else {
-        failed += 1;
-        errors.push_back(error);
-    }
+            LiteralExpression
+        └── Value: 2
+)");
 
-}
-
-//-----Test 6----- 
-// Source Code = Node Castle { OptionSet { Option("Wait") -> Goto Castle; } }
-void test6(int &passed, int &failed, std::vector<std::string> &errors){
-    std::string expectedOutput = R"(Program
-└── NodeDeclaration: Castle
-    └── Body:
+    checkNode(11, "Swine Node + OptionSet + Goto", R"(└── NodeDeclaration (Castle)
+    └── Body: 
+        └── PrintStatement
+    └── Value: LiteralExpression
+        └── Value: Enter?
         └── OptionSetStatement
-            └── OptionStatement
-                ├── DisplayText: LiteralExpression ("Wait")
-                └── Transition: GotoStatement (Castle))";
+    └── Options: 
+        └── OptionStatement
+    ├── Text: LiteralExpression
+        └── Value: Go in
+    └── Transition: 
+        └── GotoStatement (Dungeon)
+        └── IfStatement
+    ├── Condition: 
+        BinaryExpression
+        ├── Left: IdentifierExpression (x)
+        ├── Operator: ==
+        └── Right: LiteralExpression
+        └── Value: 1
+    ├── ThenBranch: 
+        └── OptionStatement
+    ├── Text: LiteralExpression
+        └── Value: Stay
+)");
 
-    std::string actualOutput = "Placeholder"; // Replace with myParser.PrintTree(tree)
-    std::string error = "Parser Test 6 (Node and OptionSet) output does not match";
-
-    if (expectedOutput == actualOutput){
-        passed += 1;
-    } else {
-        failed += 1;
-        errors.push_back(error);
-    }
-
-}
-
-//-----Test 7----- 
-// Source Code = variable array number arr[3] = [2, 3, 4];
-void test7(int &passed, int &failed, std::vector<std::string> &errors){
-    std::string expectedOutput = R"(Program
-└── ArrayDeclaration
-    ├── Type: number
-    ├── Identifier: arr
-    ├── Size: LiteralExpression (3)
-    └── Elements:
-        ├── LiteralExpression (2)
-        ├── LiteralExpression (3)
-        └── LiteralExpression (4))";
-
-    std::string actualOutput = "Placeholder"; // Replace with myParser.PrintTree(tree)
-    std::string error = "Parser Test 7 (Arrays) output does not match";
-
-    if (expectedOutput == actualOutput){
-        passed += 1;
-    } else {
-        failed += 1;
-        errors.push_back(error);
-    }
-
-}
-
-//-----Test 8----- 
-// Source Code = function void execute() { print("test"); }
-void test8(int &passed, int &failed, std::vector<std::string> &errors){
-    std::string expectedOutput = R"(Program
-└── FunctionDeclaration
-    ├── ReturnType: void
-    ├── Name: execute
-    ├── Parameters: None
-    └── Body:
-        └── FunctionCallExpression
-            ├── Name: print
-            └── Arguments:
-                └── LiteralExpression ("test"))";
-
-    std::string actualOutput = "Placeholder"; // Replace with myParser.PrintTree(tree)
-    std::string error = "Parser Test 8 (Functions) output does not match";
-
-    if (expectedOutput == actualOutput){
-        passed += 1;
-    } else {
-        failed += 1;
-        errors.push_back(error);
-    }
-
-}
-
-//-----Test 9----- 
-// Source Code = for (variable number y = 0, y < 5, y = y + 1) { print(y); }
-void test9(int &passed, int &failed, std::vector<std::string> &errors){
-    std::string expectedOutput = R"(Program
-└── ForLoop
-    ├── Initialization: VariableDeclaration
-    │   ├── Type: number
-    │   ├── Identifier: y
-    │   └── Initializer: LiteralExpression (0)
-    ├── Condition: BinaryExpression
-    │   ├── Left: IdentifierExpression (y)
-    │   ├── Operator: <
-    │   └── Right: LiteralExpression (5)
-    ├── Update: BinaryExpression
-    │   ├── Left: IdentifierExpression (y)
-    │   ├── Operator: =
-    │   └── Right: BinaryExpression
-    │       ├── Left: IdentifierExpression (y)
-    │       ├── Operator: +
-    │       └── Right: LiteralExpression (1)
-    └── Body:
-        └── FunctionCallExpression
-            ├── Name: print
-            └── Arguments:
-                └── IdentifierExpression (y))";
-
-    std::string actualOutput = "Placeholder"; // Replace with myParser.PrintTree(tree)
-    std::string error = "Parser Test 9 (For Loops) output does not match";
-
-    if (expectedOutput == actualOutput){
-        passed += 1;
-    } else {
-        failed += 1;
-        errors.push_back(error);
-    }
-
-}
-
-//-----Test 10----- 
-// Source Code = if (not true and x == 1) { }
-void test10(int &passed, int &failed, std::vector<std::string> &errors){
-    std::string expectedOutput = R"(Program
-└── IfStatement
-    ├── Condition: BinaryExpression
-    │   ├── Left: UnaryExpression
-    │   │   ├── Operator: not
-    │   │   └── Right: LiteralExpression (true)
-    │   ├── Operator: and
-    │   └── Right: BinaryExpression
-    │       ├── Left: IdentifierExpression (x)
-    │       ├── Operator: ==
-    │       └── Right: LiteralExpression (1)
-    └── ThenBranch: Empty)";
-
-    std::string actualOutput = "Placeholder"; // Replace with myParser.PrintTree(tree)
-    std::string error = "Parser Test 10 (Logic) output does not match";
-
-    if (expectedOutput == actualOutput){
-        passed += 1;
-    } else {
-        failed += 1;
-        errors.push_back(error);
-    }
-
-}
-
-testReturn parserTests(){ // This function is called and returns the struct. I will call each test as a function and use global vars to return
-
-    int passed = 0;
-    int failed = 0;
-    std::vector<std::string> errors = {};
-
-    test1(passed,failed,errors);
-    test1_2(passed,failed,errors);
-    // test2(passed,failed,errors);
-    // test3(passed,failed,errors);
-    // test4(passed,failed,errors);
-    // test5(passed,failed,errors);
-    // test6(passed,failed,errors);
-    // test7(passed,failed,errors);
-    // test8(passed,failed,errors);
-    // test9(passed,failed,errors);
-    // test10(passed,failed,errors);
-
-    testReturn passFail; 
+    testReturn passFail;
     passFail.passed = passed;
     passFail.failed = failed;
     passFail.errorMessages = errors;
