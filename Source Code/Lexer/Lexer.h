@@ -174,6 +174,12 @@ private:
         return false;
     }
 
+    bool checkNextChar(char c) {
+        size_t p = position;
+        while (p < input.length() && isSpace(input[p])) p++;
+        return p < input.length() && input[p] == c;
+    }
+
 public:
     LexicalAnalyzer(const std::string& source) :input(source), position(0) {
         initKeywords();
@@ -264,11 +270,11 @@ public:
                 else if (boolTypes.find(word) != boolTypes.end()) {
                     tokens.emplace_back(TokenType::BoolValue, word, newSL);
                 }
-                else if ((tokens.size() > 0 && (tokens.back().type == TokenType::VarType || tokens.back().type == TokenType::Comparison || (tokens.back().type == TokenType::Keyword && tokens.back().value == "Node")))) {
+                else if (tokens.size() > 0 && (tokens.back().type == TokenType::VarType || tokens.back().type == TokenType::Comparison ||(tokens.back().type == TokenType::Keyword && (tokens.back().value == "Node" || tokens.back().value == "Goto")))) {
                     tokens.emplace_back(TokenType::VarName, word, newSL);
                 }
                 else {
-                    if (IsExistingVar(tokens, word) || IsExistingVar2(vars, word)) {
+                    if (IsExistingVar(tokens, word) || IsExistingVar2(vars, word) || checkNextChar('(')) {
                         tokens.emplace_back(TokenType::VarName, word, newSL);
                     }
                     else {

@@ -17,7 +17,8 @@ cd "$ROOT"
 
 SRC_DIR="$ROOT"
 
-EXCLUDE_DIRS=("Test Suite" "build" ".git" "CMakeFiles" "Semantic Analysis")
+EXCLUDE_DIRS=("Test Suite" "build" ".git" "CMakeFiles" "Semantic Analysis") 
+#Remove "Semantic Analysis" from EXCLUDE_DIRS once it is complete
 EXCLUDE_FILES=("GeneratedCode.cpp")
 
 if ! command -v clang++ >/dev/null 2>&1; then

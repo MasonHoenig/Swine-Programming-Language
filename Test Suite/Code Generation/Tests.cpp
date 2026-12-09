@@ -1,6 +1,6 @@
 //The test suite file for the IR/Code Generation
 #include "../Run_Tests.h"
-#include "../../Source Code/Code Generation/CodeGeneration.cpp"
+#include "../../Source Code/CodeGeneration/CodeGeneration.cpp"
 
 //Make a dedicated function to test each AST Polymorphic class type first and foremost.
 
@@ -9,8 +9,8 @@ void testVariableDeclaration(Program *program, std::vector<std::string> *errors,
 {
     //Initialize the declarations vector state to represent the test state.
     VariableDeclaration *varDecl = new VariableDeclaration();
-    varDecl->varType = "number";
     varDecl->identifier = "x";
+    varDecl->varType = "number";
 
     LiteralExpression *literal1 = new LiteralExpression();
     literal1->value = "5";

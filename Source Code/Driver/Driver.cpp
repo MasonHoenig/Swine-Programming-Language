@@ -48,8 +48,8 @@ int RunCompiler(const std::string& inputPath)
             const std::string outExe = "output.exe";
             const std::string runCmd = "output.exe";
         #else
-            const std::string outExe = "./output";
-            const std::string runCmd = "./output";
+            const std::string outExe = "./output.exe";
+            const std::string runCmd = "./output.exe";
         #endif
 
         const char* cxxEnv = std::getenv("CXX");
@@ -60,7 +60,7 @@ int RunCompiler(const std::string& inputPath)
             (cxx + " -std=c++17 \"" + cppPath + "\" -o " + outExe).c_str());
         if (compileResult != 0) { std::cerr << "CLANG Failed\n"; return 1; }
 
-        std::cout << "CLANG Passed\nRunning...\n";
+        std::cout << "CLANG Passed\nRunning...\n\n";
         return std::system(runCmd.c_str());
 
     }
