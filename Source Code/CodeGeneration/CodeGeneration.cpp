@@ -336,7 +336,7 @@ std::string generateSwineSpecific (const Statement* statement, int indent) {
 
 // Generates all Node and function declarations so they can be called before their definitions.
 std::string generateDeclarations(const std::vector<Statement*>& statements) {
-    std::string output = "// Forward declarations\n";
+    std::string output = "";
     for (const Statement* statement : statements) {
         if (const NodeDeclaration* nodeDec = dynamic_cast<const NodeDeclaration*>(statement)) {
             output += "void " + nodeDec->nodeName + "();\n";
