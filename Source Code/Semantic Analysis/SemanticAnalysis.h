@@ -14,11 +14,12 @@ class SemAnalysis {
         std::string fMessage;
         std::stack<std::unordered_map<std::string, std::string>> Scope;//in map, std::string is variable name, second std::string is the variable type
         std::unordered_map<std::string, std::string> fScope; //A scope of all the functions in the program
-        std::unordered_map<std::string, std::string> nScope; //A scope of all the nodes in the program
+        std::vector<std::string> nScope; //A scope of all the nodes in the program
         bool inFunct;
         bool inLp;
         bool inNd;
         bool inOpSetSt;
+        std::string lastDecTinF;
 
     public:
 
@@ -35,6 +36,15 @@ class SemAnalysis {
         void addToScope(std::string name, std::string type){
             std::unordered_map<std::string, std::string> m = Scope.top();
             m[name] = type;
+        }
+
+        void addTofScope(std::string name, std::string type){
+            fScope[name] = type;
+            lastDecTinF = type;
+        }
+
+        void addTonScope(std::string name){
+            nScope.push_back(name);
         }
 
         void inFunction() {
@@ -78,6 +88,7 @@ class SemAnalysis {
         bool IsLoop(){ return inLp;}
         bool IsNode(){ return inNd;}
         bool IsOpSetSt(){ return inOpSetSt;}
+        std::string LastTypeinFunction(){ return lastDecTinF;}
 
         ASTNode getNode(){
             return node;
@@ -91,7 +102,7 @@ class SemAnalysis {
             return fScope;
         }
 
-        std::unordered_map<std::string, std::string> getnScope(){
+        std::vector<std::string> getnScope(){
             return nScope;
         }
 
