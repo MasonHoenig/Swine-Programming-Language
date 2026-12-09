@@ -395,8 +395,6 @@ ReadStatement* Parser::parseReadStatement() {
 
 ArrayDeclaration* Parser::parseArrayDeclaration() {
     ArrayDeclaration* decl = new ArrayDeclaration();
-    //consume variable
-    match(TokenType::Keyword);
     //consume array
     match(TokenType::Keyword);
     //get type of array
