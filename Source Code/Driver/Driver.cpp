@@ -36,7 +36,7 @@ int RunCompiler(const std::string& inputPath)
 
         SemAnalysis sA(program);
 
-        if (!runSemTests(program)) {
+        if (!runSemTests(program, sA)) {
             for (const std::string& message : sA.getErrorMessages()) {
                 std::cerr << message << "\n";
             }

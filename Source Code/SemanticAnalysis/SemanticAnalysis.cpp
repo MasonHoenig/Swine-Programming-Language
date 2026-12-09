@@ -14,7 +14,7 @@
 
 
 //Test Stuff
-bool SemTests(std::vector<Statement*> node, SemAnalysis sA){
+bool SemTests(std::vector<Statement*> node, SemAnalysis& sA){
     for(int i = 0; i < node.size();i++)
     {
         Statement* s = node.at(i);
@@ -130,16 +130,14 @@ bool SemTests(std::vector<Statement*> node, SemAnalysis sA){
     return true;
 }
 
-bool runSemTests(Program* node) {
-    SemAnalysis sA = SemAnalysis(node);
+bool runSemTests(Program* node, SemAnalysis& sA) {
     std::vector<Statement*> nv = node->declarations;
 
     return SemTests(nv, sA);
 }
 
 //final output the ASTNode tree and a symbol table (vectors)
-SemAnalysis SemanticAnalaysis(Program* node) {
-    SemAnalysis sA = SemAnalysis(node);
+SemAnalysis RunTests(Program* node, SemAnalysis& sA) {
     std::vector<Statement*> nv = node->declarations;
 
     SemTests(nv, sA);
@@ -221,6 +219,7 @@ bool fScopeVarCheck(std::string name, std::string decT, std::unordered_map<std::
 }
 
 //All scopes are checked for a newly declared name
+//scope checks return false if the name is already in the scope
 bool allScopeCheck(SemAnalysis sA, std::string name) {
     std::stack<std::unordered_map<std::string, std::string>> S = sA.getScope();
     std::unordered_map<std::string, std::string> F = sA.getfScope();
@@ -233,7 +232,7 @@ bool allScopeCheck(SemAnalysis sA, std::string name) {
 }
 
 //adding a created varialbe into the current scope
-bool addVarTS(std::string decT, std::string name, SemAnalysis sA) {
+bool addVarTS(std::string decT, std::string name, SemAnalysis& sA) {
     if(!allScopeCheck(sA, name)) {return false;}
     std::stack<std::unordered_map<std::string, std::string>> scope = sA.getScope();
     if(!scopeVarCheck(decT, name, scope)) {return false;}
@@ -654,7 +653,7 @@ All Statement types looked at
 
 */
 
-bool variableDec(VariableDeclaration* node, SemAnalysis sA) {
+bool variableDec(VariableDeclaration* node, SemAnalysis& sA) {
     std::string decT = node->varType;
     std::string name = node->identifier;
 
@@ -673,7 +672,7 @@ bool variableDec(VariableDeclaration* node, SemAnalysis sA) {
     return sA.Analysis();
 }
 
-bool ifState(IfStatement* node, SemAnalysis sA) {
+bool ifState(IfStatement* node, SemAnalysis& sA) {
     //compare if statement
     Expression* e = node->condition;
 
@@ -690,7 +689,7 @@ bool ifState(IfStatement* node, SemAnalysis sA) {
     return SemTests(tBranch, sA) && SemTests(eBranch, sA);
 }
 
-bool whileLp(WhileLoop* node, SemAnalysis sA) {
+bool whileLp(WhileLoop* node, SemAnalysis& sA) {
     Expression* e = node->condition;
 
     //compare while statement
@@ -705,7 +704,7 @@ bool whileLp(WhileLoop* node, SemAnalysis sA) {
     return SemTests(b, sA);
 }
 
-bool ArrayDec(ArrayDeclaration* node, SemAnalysis sA) {
+bool ArrayDec(ArrayDeclaration* node, SemAnalysis& sA) {
     std::string name = node->identifier;
     std::string decT = node->varType;
 
@@ -733,7 +732,7 @@ bool ArrayDec(ArrayDeclaration* node, SemAnalysis sA) {
     return sA.Analysis();
 }
 
-bool FunctionDec(FunctionDeclaration* node, SemAnalysis sA) {
+bool FunctionDec(FunctionDeclaration* node, SemAnalysis& sA) {
     //look more into where the funciton declaration is in the scope
     std::string decT = node->returnType;
     std::string name = node->name;
@@ -761,7 +760,7 @@ bool FunctionDec(FunctionDeclaration* node, SemAnalysis sA) {
     return SemTests(b, sA);
 }
 
-bool forL(ForLoop* node, SemAnalysis sA) {
+bool forL(ForLoop* node, SemAnalysis& sA) {
     VariableDeclaration* init = dynamic_cast<VariableDeclaration*>(node->initialization);
     if (variableDec(init, sA) == false) {
         return false;
@@ -785,7 +784,7 @@ bool forL(ForLoop* node, SemAnalysis sA) {
     return SemTests(b, sA);
 }
 
-bool AssignState(AssignmentStatement* node, SemAnalysis sA) {
+bool AssignState(AssignmentStatement* node, SemAnalysis& sA) {
     std::string name = node->identifier;
     std::string decT;
     std::stack<std::unordered_map<std::string, std::string>> scope = sA.getScope();
@@ -807,7 +806,7 @@ bool AssignState(AssignmentStatement* node, SemAnalysis sA) {
     return sA.Analysis();
 }
 
-bool ExpressState(ExpressionStatement* node, SemAnalysis sA) {
+bool ExpressState(ExpressionStatement* node, SemAnalysis& sA) {
     if(!ExpCheck(node->expression, sA)){
         sA.AExError();
         return false;
@@ -815,7 +814,7 @@ bool ExpressState(ExpressionStatement* node, SemAnalysis sA) {
     return true;
 }
 
-bool printState(PrintStatement* node, SemAnalysis sA) {
+bool printState(PrintStatement* node, SemAnalysis& sA) {
     if(!ExpCheck(node->value, sA)){
         sA.PSExError();
         return false;
@@ -823,7 +822,7 @@ bool printState(PrintStatement* node, SemAnalysis sA) {
     return true;
 }
 
-bool ReturnState(ReturnStatement* node, SemAnalysis sA) {
+bool ReturnState(ReturnStatement* node, SemAnalysis& sA) {
     Expression* e = node->value;
     std::string decT = sA.LastTypeinFunction();
 
@@ -834,7 +833,7 @@ bool ReturnState(ReturnStatement* node, SemAnalysis sA) {
     return true;
 }
 
-bool ReadState(ReadStatement* node, SemAnalysis sA) {
+bool ReadState(ReadStatement* node, SemAnalysis& sA) {
     std::stack<std::unordered_map<std::string, std::string>> scope = sA.getScope();
     if(IdentifierExpression* iE = dynamic_cast<IdentifierExpression*>(node->Var))
     {
@@ -851,7 +850,7 @@ bool ReadState(ReadStatement* node, SemAnalysis sA) {
 }
 
 // ---Swine Specific---
-bool GotoState(GotoStatement* node, SemAnalysis sA) {
+bool GotoState(GotoStatement* node, SemAnalysis& sA) {
     std::string name = node->destinationNode;
 
     if(!allScopeCheck(sA, name)){
@@ -861,7 +860,7 @@ bool GotoState(GotoStatement* node, SemAnalysis sA) {
     return true;
 }
 
-bool optionState(OptionStatement* node, SemAnalysis sA) {
+bool optionState(OptionStatement* node, SemAnalysis& sA) {
     Expression* text = node->displayText;
 
     if(!ExpVarCheck(text, sA, "word")) {
@@ -873,13 +872,13 @@ bool optionState(OptionStatement* node, SemAnalysis sA) {
     return GotoState(gTS, sA);
 }
 
-bool optionSetState(OptionSetStatement* node, SemAnalysis sA) {
+bool optionSetState(OptionSetStatement* node, SemAnalysis& sA) {
     std::vector<Statement*> b = node->body;
 
     return SemTests(b, sA);
 }
 
-bool nodeDec(NodeDeclaration* node, SemAnalysis sA) {
+bool nodeDec(NodeDeclaration* node, SemAnalysis& sA) {
     std::string name = node->nodeName;
 
     if(!allScopeCheck(sA, name)){sA.NScError(); return false;}

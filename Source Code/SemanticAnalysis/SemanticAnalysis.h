@@ -249,7 +249,7 @@ class SemAnalysis {
         }
 };
 
-bool runSemTests(Program *node);
+bool runSemTests(Program *node, SemAnalysis& sA);
 
 bool variableDec(VariableDeclaration* node, SemAnalysis sA);
 bool ifState(IfStatement* node, SemAnalysis sA);
