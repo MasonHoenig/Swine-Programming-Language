@@ -235,6 +235,10 @@ class SemAnalysis {
             return nScope;
         }
 
+        std::vector<std::string> getErrorMessages(){
+            return fMessage;
+        }
+
         SemAnalysis(Program* node){
             analysis = true;
             fMessage = {};
