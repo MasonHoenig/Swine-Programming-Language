@@ -28,7 +28,7 @@ int RunCompiler(const std::string& inputPath)
         std::cout << "[SUCCESS] Parser completed.\n";
 
         // 3. Run Semantic Analysis
-        auto* program = dynamic_cast<Program*>(ast);
+        Program* program = dynamic_cast<Program*>(ast);
 
         if (!program) {
             throw std::runtime_error("Root node is not a Program.");
