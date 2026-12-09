@@ -1,10 +1,24 @@
-// An example test suite file
-#include "../Run_Tests.h"
-// Return the number of tests passed and failed. All error reporting should be handled by adding the error message to the provided vector.
 
+#include "../Run_Tests.h"
+#include <iostream>
+#include <string>
+#include <vector>
+#include <fstream>
+
+// pass/fail
 int passed = 0;
 int failed = 0;
 
+// log test results
+void recordLog(bool success, const std::string& testName, std::vector<std::string>& errors)
+{
+    if (success) {
+        passed++;
+    } else {
+        failed ++;
+        errors.push_back(testName + " failed.");
+    }
+}
 
 void syntaxErrorTest(){ // missing semi colon
     std::string input = R"(
@@ -35,11 +49,16 @@ void sematicErrorTest(){ // tests for type mismatch
     )";
 }
 
-void ioTestErrorTest(){ // tests for missing/empty input file
+void ioMissingFileTest(){ // tests for missing input file
     std::string input = "fakeMissingFile.cpp":
 }
 
+void ioEmptyFileTest(){ // tests for empty input file
+    std::string input = "fakeEmptyFile.cpp":
 
+    std::ofstream file(input);
+    file.close();
+}
 
 
 
