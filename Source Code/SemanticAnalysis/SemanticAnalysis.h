@@ -11,7 +11,7 @@ class SemAnalysis {
     private:
         bool analysis;
         ASTNode node;
-        std::string fMessage;
+        std::vector<std::string> fMessage;
         std::stack<std::unordered_map<std::string, std::string>> Scope;//in map, std::string is variable name, second std::string is the variable type
         std::unordered_map<std::string, std::string> fScope; //A scope of all the functions in the program
         std::vector<std::string> nScope; //A scope of all the nodes in the program
@@ -23,10 +23,139 @@ class SemAnalysis {
 
     public:
 
-        void isFalse() {
+        /* Error Messages */
+        void VDExError() {
             analysis = false;
-            fMessage = "Semantic Analysis Error!";
+            fMessage.push_back("varDec: The Declared type is not in the same as the actual type (ExpVarCheck == false)!");
         }
+        
+        void VDScError() {
+            analysis = false;
+            fMessage.push_back("varDec: The declared variable name is already in the scope (addVarTS == false)!");
+        }
+
+        void ISExError() {
+            analysis = false;
+            fMessage.push_back("ifSt: The actual type is not a boolean (ExpVarCheck == false)!");
+        }
+
+        void WLExError() {
+            analysis = false;
+            fMessage.push_back("WlSt: The actual type is not a boolean (ExpVarCheck == false)!");
+        }
+
+        void ADsExError() {
+            analysis = false;
+            fMessage.push_back("arDec, size Expression: The actual type is not a number (ExpVarCheck == false)!");
+        }
+
+        void ADeExError() {
+            analysis = false;
+            fMessage.push_back("arDec, vector Expression: The actual type is not a number (ExpVarCheck == false)!");
+        }
+
+        void ADScError() {
+            analysis = false;
+            fMessage.push_back("arDec: The declared variable name is already in the scope (addVarTS == false)!");
+        }
+
+        void FDnScError() {
+            analysis = false;
+            fMessage.push_back("funDec, name: The declared variable name is already in the scope (allScopeCheck == false)!");
+        }
+
+        void FDpScError() {
+            analysis = false;
+            fMessage.push_back("funDec, parameter names: The declared Function name is already in the scope (allScopeCheck == false)!");
+        }
+
+        void FLBnError() {
+            analysis = false;
+            fMessage.push_back("fL: The types do not match in the Binary Expression (bExpCheck == false)!");
+        }
+
+        void AScError() {
+            analysis = false;
+            fMessage.push_back("AS: The declared variable name is already in the scope (scopeCheck== false)!");
+        }
+
+        void AExError() {
+            analysis = false;
+            fMessage.push_back("AS: The declared type is not the actual type (ExpVarCheck == false)!");
+        }
+
+        void ESExError() {
+            analysis = false;
+            fMessage.push_back("ES: The Expression Check failed, variables not the same (ExpCheck == false)!");
+        }
+
+        void PSExError() {
+            analysis = false;
+            fMessage.push_back("PS: The Expression Check failed, variables probably not the same (ExpCheck == false)!");
+        }
+
+        void RetSExError() {
+            analysis = false;
+            fMessage.push_back("RtS: The Expression Check failed, variables not the same (ExpVarCheck == false)!");
+        }
+
+        void RetSOsError() {
+            analysis = false;
+            fMessage.push_back("RtS: ReturnStatement called in the inccorect scope (sA.IsFunction() == false)!");
+        }
+
+        void RdScError() {
+            analysis = false;
+            fMessage.push_back("RdS: The declared variable name is already in the scope (allScopeCheck == false)!");
+        }
+
+        void RdError() {
+            analysis = false;
+            fMessage.push_back("RdS: The Expression isn't a Identifier Expression (iE = null)!");
+        }
+
+        void CSOsError() {
+            analysis = false;
+            fMessage.push_back("CS: ContinueStatement called in the inccorect scope (sA.IsLoop() == false)!");
+        }
+
+        void BSOsError() {
+            analysis = false;
+            fMessage.push_back("BS: BreakStatement called in the inccorect scope (sA.IsLoop() == false)!");
+        }
+
+        void GTScError() {
+            analysis = false;
+            fMessage.push_back("GTS: The declared name is already in the scope (allScopeCheck == false)!");
+        }
+
+        void GTOsError() {
+            analysis = false;
+            fMessage.push_back("GTS: GoToStatement called in the inccorect scope (Can only be called within OptionStatement)!");
+        }
+
+        void OSExError() {
+            analysis = false;
+            fMessage.push_back("OS: The Expression Check failed, variables not the same (ExpVarCheck == false)!");
+        }
+
+        void OSOsError() {
+            analysis = false;
+            fMessage.push_back("OS: OptionStatement called in the inccorect scope (sA.IsOpSetSt() == false)!");
+        }
+
+        void OsSOsError() {
+            analysis = false;
+            fMessage.push_back("OSS: OptionSetStatement called in the inccorect scope (sA.IsNode() == false)!");
+        }
+
+        void NScError() {
+            analysis = false;
+            fMessage.push_back("N: The declared Node name is already in the scope (allScopeCheck == false)!");
+        }
+
+
+        /* Other SemAnalysis functions */
 
         void addScope() {
             std::unordered_map<std::string, std::string> m;
@@ -107,11 +236,13 @@ class SemAnalysis {
         }
 
         SemAnalysis(Program* node){
+            analysis = true;
+            fMessage = {};
             inFunct = false;
             inLp = false;
             inNd = false;
             inOpSetSt = false;
-        };
+        }
 };
 
 bool runSemTests(Program *node);

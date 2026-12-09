@@ -64,7 +64,7 @@ bool SemTests(std::vector<Statement*> node, SemAnalysis sA){
             }
             else
             {
-                sA.isFalse();
+                sA.RetSOsError();
                 return false;
             }
         }
@@ -72,7 +72,7 @@ bool SemTests(std::vector<Statement*> node, SemAnalysis sA){
         {
             //evaluated here
             if(!sA.IsLoop()){
-                sA.isFalse();
+                sA.CSOsError();
                 return false;
             }
         }
@@ -88,14 +88,14 @@ bool SemTests(std::vector<Statement*> node, SemAnalysis sA){
         {
             //evaluated here
             if(!sA.IsLoop()){
-                sA.isFalse();
+                sA.BSOsError();
                 return false;
             }
         }
         //Swine Specific
         else if(dynamic_cast<GotoStatement*>(s))
         {
-            sA.isFalse();
+            sA.GTOsError();
             return false;
         }
         else if(OptionStatement* oS = dynamic_cast<OptionStatement*>(s))
@@ -104,7 +104,7 @@ bool SemTests(std::vector<Statement*> node, SemAnalysis sA){
                 if(!optionState(oS, sA)) {return false;}
             }
             else{
-                sA.isFalse();
+                sA.OSOsError();
                 return false;
             }
         }
@@ -116,7 +116,7 @@ bool SemTests(std::vector<Statement*> node, SemAnalysis sA){
                 sA.outOptionSet();
             }
             else{
-                sA.isFalse();
+                sA.OsSOsError();
                 return false;
             }
         }
@@ -661,12 +661,12 @@ bool variableDec(VariableDeclaration* node, SemAnalysis sA) {
     Expression* i = node->initializer;
 
     if(!ExpVarCheck(i, sA, decT)){
-        sA.isFalse();
+        sA.VDExError();
         return sA.Analysis();
     }
 
     if(!addVarTS(decT, name, sA)){
-        sA.isFalse();
+        sA.VDScError();
         return sA.Analysis();
     }
 
@@ -677,8 +677,8 @@ bool ifState(IfStatement* node, SemAnalysis sA) {
     //compare if statement
     Expression* e = node->condition;
 
-    if(!ExpVarCheck(e, sA, "number")){
-        sA.isFalse();
+    if(!ExpVarCheck(e, sA, "boolean")){
+        sA.ISExError();
         return sA.Analysis();
     }
 
@@ -695,7 +695,7 @@ bool whileLp(WhileLoop* node, SemAnalysis sA) {
 
     //compare while statement
     if(!ExpVarCheck(e, sA, "boolean")){
-        sA.isFalse();
+        sA.WLExError();
         return sA.Analysis();
     }
 
@@ -712,7 +712,7 @@ bool ArrayDec(ArrayDeclaration* node, SemAnalysis sA) {
     //checking the size expression
     Expression* s = node->size;
     if(!ExpVarCheck(s, sA, "number")){
-        sA.isFalse();
+        sA.ADsExError();
         return sA.Analysis();
     }
 
@@ -720,14 +720,14 @@ bool ArrayDec(ArrayDeclaration* node, SemAnalysis sA) {
     std::vector<Expression*> e = node->elements;
     for(int i = 0; i < e.size();i++){
         if(!ExpVarCheck(e[i], sA, "number")){
-            sA.isFalse();
+            sA.ADeExError();
             return sA.Analysis();
         }
     }
 
     //scope check
     if(!addVarTS(decT, name, sA)){
-        sA.isFalse();
+        sA.ADScError();
         return sA.Analysis();
     }
     return sA.Analysis();
@@ -740,14 +740,14 @@ bool FunctionDec(FunctionDeclaration* node, SemAnalysis sA) {
     std::vector<std::pair<std::string, std::string>> params = node->parameters;
 
     if(!allScopeCheck(sA, name)) {
-        sA.isFalse();
+        sA.FDnScError();
         return false;
     }
 
     for(int i = 0; i < params.size();i++){
         std::pair<std::string, std::string> p = params[i];
         if(!allScopeCheck(sA, p.second)) {
-            sA.isFalse();
+            sA.FDpScError();
             return false;
         }
         sA.addToScope(p.second, p.first); //getting name, type
@@ -770,7 +770,7 @@ bool forL(ForLoop* node, SemAnalysis sA) {
     BinaryExpression* bE = dynamic_cast<BinaryExpression*>(node->condition);
 
     if (bExpCheck(bE, sA) == false) {
-        sA.isFalse();
+        sA.FLBnError();
         return false;
     }
 
@@ -791,7 +791,7 @@ bool AssignState(AssignmentStatement* node, SemAnalysis sA) {
     std::stack<std::unordered_map<std::string, std::string>> scope = sA.getScope();
 
     if(!scopeCheck(name, scope)){
-        sA.isFalse();
+        sA.AScError();
         return sA.Analysis();
     }
 
@@ -800,7 +800,7 @@ bool AssignState(AssignmentStatement* node, SemAnalysis sA) {
     Expression* v = node->value;
 
     if(!ExpVarCheck(v, sA, decT)){
-        sA.isFalse();
+        sA.AExError();
         return sA.Analysis();
     }
 
@@ -809,7 +809,7 @@ bool AssignState(AssignmentStatement* node, SemAnalysis sA) {
 
 bool ExpressState(ExpressionStatement* node, SemAnalysis sA) {
     if(!ExpCheck(node->expression, sA)){
-        sA.isFalse();
+        sA.AExError();
         return false;
     }
     return true;
@@ -817,7 +817,7 @@ bool ExpressState(ExpressionStatement* node, SemAnalysis sA) {
 
 bool printState(PrintStatement* node, SemAnalysis sA) {
     if(!ExpCheck(node->value, sA)){
-        sA.isFalse();
+        sA.PSExError();
         return false;
     }
     return true;
@@ -828,7 +828,7 @@ bool ReturnState(ReturnStatement* node, SemAnalysis sA) {
     std::string decT = sA.LastTypeinFunction();
 
     if(!ExpVarCheck(e, sA, decT)){
-        sA.isFalse();
+        sA.RetSExError();
         return false;
     }
     return true;
@@ -840,9 +840,13 @@ bool ReadState(ReadStatement* node, SemAnalysis sA) {
     {
         std::string n = iE->name;
 
-        if(allScopeCheck(sA, n)) {return true;} 
+        if(allScopeCheck(sA, n)) {return true;}
+        else {
+            sA.RdScError();
+            return false;
+        }
     }
-    sA.isFalse();
+    sA.RdError();
     return false;
 }
 
@@ -851,7 +855,7 @@ bool GotoState(GotoStatement* node, SemAnalysis sA) {
     std::string name = node->destinationNode;
 
     if(!allScopeCheck(sA, name)){
-        sA.isFalse();
+        sA.GTScError();
         return false;
     }
     return true;
@@ -861,7 +865,7 @@ bool optionState(OptionStatement* node, SemAnalysis sA) {
     Expression* text = node->displayText;
 
     if(!ExpVarCheck(text, sA, "word")) {
-        sA.isFalse();
+        sA.OSExError();
         return false;
     }
 
@@ -878,7 +882,7 @@ bool optionSetState(OptionSetStatement* node, SemAnalysis sA) {
 bool nodeDec(NodeDeclaration* node, SemAnalysis sA) {
     std::string name = node->nodeName;
 
-    if(!allScopeCheck(sA, name)){sA.isFalse(); return false;}
+    if(!allScopeCheck(sA, name)){sA.NScError(); return false;}
 
     sA.addTonScope(name);
 
