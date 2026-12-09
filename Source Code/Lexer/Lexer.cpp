@@ -63,6 +63,7 @@ std::vector<Token> RunLexerProgram(const std::string& filePath) {
     std::vector<std::string> vars;
     bool commenting = false;
     bool hasUnknownToken = false;
+    bool hasMissingSemicolon = false;
 
     try {
         std::ifstream file(filePath);
@@ -77,19 +78,19 @@ std::vector<Token> RunLexerProgram(const std::string& filePath) {
                     commenting = false;
                 }
 
-                /*if (newLine.size() >= 3 && newLine[0].type == TokenType::Keyword && (newLine[0].value == "variable" || newLine[0].value == "function")) {
-                    size_t nameIdx = (newLine[1].value == "array") ? 3 : 2;
-                    if (newLine.size() > nameIdx && newLine[nameIdx].type == TokenType::VarName) {
-                        vars.push_back(newLine[nameIdx].value);
+                if (newLine.size() > 0 && newLine.back().type != TokenType::Semicolon) { 
+                    // Handle lines that do not end with a semicolon
+                    if (newLine.back().type == TokenType::Parentheses && (newLine.back().value == "{" || newLine.back().value == "}")) {
+                        // Abort the check for missing semicolon
+                    } else {
+                        std::cout << "Missing semicolon at the end of the line: " << newLine.back().sourceLocal.line << std::endl;
+                        hasMissingSemicolon = true;
                     }
-                } else if (newLine.size() >= 3 && newLine[1].type == TokenType::Keyword && newLine[1].value == "array" && newLine[3].type == TokenType::VarName) {
-                    vars.push_back(newLine[3].value);
-                }*/
+                }
+
                 if (newLine.size() >= 3 && newLine[0].type == TokenType::Keyword) {
                     if ((newLine[0].value == "variable" || newLine[0].value == "array") && newLine[2].type == TokenType::VarName) {
                         vars.push_back(newLine[2].value);
-                    //} else if (newLine[1].type == TokenType::Keyword && newLine[1].value == "array" && newLine[3].type == TokenType::VarName) {
-                        //vars.push_back(newLine[3].value);
                     } else if (newLine[0].value == "function" && newLine[2].type == TokenType::VarName) {
                         vars.push_back(newLine[2].value);
                         for (int i = 3; i < newLine.size(); ++i) {
@@ -118,6 +119,9 @@ std::vector<Token> RunLexerProgram(const std::string& filePath) {
 
         if (hasUnknownToken) {
             throw std::runtime_error("Unknown tokens found.");
+        }
+        if (hasMissingSemicolon) {
+            throw std::runtime_error("Missing semicolons found.");
         }
 
         int finalOff = tokenSet.size() + 1;
