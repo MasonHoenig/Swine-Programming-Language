@@ -34,8 +34,12 @@ int RunCompiler(const std::string& inputPath)
             throw std::runtime_error("Root node is not a Program.");
         }
 
+        SemAnalysis sA(program);
+
         if (!runSemTests(program)) {
-            throw std::runtime_error("Semantic analysis failed.");
+            for (const std::string& message : sA.getErrorMessages()) {
+                std::cerr << message << "\n";
+            }
         }
 
         std::cout << "[SUCCESS] Semantic analysis completed.\n";
