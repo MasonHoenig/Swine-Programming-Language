@@ -246,7 +246,7 @@ std::string generateCondition(const Expression* expr) {
 // ----------- Swine Specific Helpers -----------
 
 // Collects options and actions from an OptionSetStatement, generating C++ code for the option selection loop.
-static std::string generateOption(const Statement* stmt, int indent) {
+std::string generateOption(const Statement* stmt, int indent) {
     std::string pad(indent * 4, ' ');
     std::string output;
 
