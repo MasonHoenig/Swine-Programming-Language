@@ -1,6 +1,5 @@
 // The code for including and running the test suites goes here.
 // This file HOPEFULLY shouldn't need to be modified.
-
 #include "Driver/Tests.cpp"
 #include "Code Generation/Tests.cpp"
 #include "Lexer/Tests.cpp"
@@ -8,7 +7,7 @@
 #include "Semantic Analysis/Tests.cpp"
 
 void runTests(){
-    testReturn testArray[2];
+    testReturn testArray[5];
 
     //Runs each set of tests in execution order
 
