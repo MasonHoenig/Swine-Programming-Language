@@ -234,8 +234,6 @@ bool allScopeCheck(SemAnalysis sA, std::string name) {
 //adding a created varialbe into the current scope
 bool addVarTS(std::string decT, std::string name, SemAnalysis& sA) {
     if(!allScopeCheck(sA, name)) {return false;}
-    std::stack<std::unordered_map<std::string, std::string>> scope = sA.getScope();
-    if(!scopeVarCheck(decT, name, scope)) {return false;}
 
     sA.addToScope(name, decT);
 
