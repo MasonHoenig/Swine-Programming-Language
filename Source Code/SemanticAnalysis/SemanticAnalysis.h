@@ -115,3 +115,18 @@ class SemAnalysis {
 };
 
 bool runSemTests(Program *node);
+
+bool variableDec(VariableDeclaration* node, SemAnalysis sA);
+bool ifState(IfStatement* node, SemAnalysis sA);
+bool whileLp(WhileLoop* node, SemAnalysis sA);
+bool ArrayDec(ArrayDeclaration* node, SemAnalysis sA);
+bool FunctionDec(FunctionDeclaration* node, SemAnalysis sA);
+bool forL(ForLoop* node, SemAnalysis sA);
+bool AssignState(AssignmentStatement* node, SemAnalysis sA);
+bool ExpressState(ExpressionStatement* node, SemAnalysis sA);
+bool ReturnState(ReturnStatement* node, SemAnalysis sA);
+bool printState(PrintStatement* node, SemAnalysis sA);
+bool ReadState(ReadStatement* node, SemAnalysis sA);
+bool optionState(OptionStatement* node, SemAnalysis sA);
+bool optionSetState(OptionSetStatement* node, SemAnalysis sA);
+bool nodeDec(NodeDeclaration* node, SemAnalysis sA);

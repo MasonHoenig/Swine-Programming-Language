@@ -34,8 +34,8 @@ if errorlevel 1 (
 )
 
 clang++ -std=c++17 -Wall ^
-  -I Driver -I Lexer -I Parser -I CodeGeneration ^
-  main.cpp Driver\Driver.cpp Lexer\Lexer.cpp Parser\Parser.cpp CodeGeneration\CodeGeneration.cpp ^
+  -I Driver -I Lexer -I Parser -I SemanticAnalysis -I CodeGeneration ^
+  main.cpp Driver\Driver.cpp Lexer\Lexer.cpp Parser\Parser.cpp SemanticAnalysis\SemanticAnalysis.cpp CodeGeneration\CodeGeneration.cpp ^
   -o compiler.exe
 if errorlevel 1 (
   echo Build failed

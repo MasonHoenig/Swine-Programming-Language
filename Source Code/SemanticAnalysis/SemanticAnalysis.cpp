@@ -68,7 +68,7 @@ bool SemTests(std::vector<Statement*> node, SemAnalysis sA){
                 return false;
             }
         }
-        else if(ContinueStatement* cS = dynamic_cast<ContinueStatement*>(s))
+        else if(dynamic_cast<ContinueStatement*>(s))
         {
             //evaluated here
             if(!sA.IsLoop()){
@@ -84,7 +84,7 @@ bool SemTests(std::vector<Statement*> node, SemAnalysis sA){
         {
             if(!ReadState(rS, sA)) {return false;}
         }
-        else if(BreakStatement* bS = dynamic_cast<BreakStatement*>(s))
+        else if(dynamic_cast<BreakStatement*>(s))
         {
             //evaluated here
             if(!sA.IsLoop()){
@@ -93,7 +93,7 @@ bool SemTests(std::vector<Statement*> node, SemAnalysis sA){
             }
         }
         //Swine Specific
-        else if(GotoStatement* gTS = dynamic_cast<GotoStatement*>(s))
+        else if(dynamic_cast<GotoStatement*>(s))
         {
             sA.isFalse();
             return false;
@@ -292,7 +292,7 @@ std::string BEString(BinaryExpression* b, SemAnalysis sA){
         lTType = l->type;
     }
     else if(IdentifierExpression* l = dynamic_cast<IdentifierExpression*>(b->left)){
-        if(!scopeCheck(l->name, scope)) {return false;}
+        if(!scopeCheck(l->name, scope)) {return nullptr;}
         lType = getNameType(l->name, scope);
     }
     else if(BinaryExpression* l = dynamic_cast<BinaryExpression*>(b->left)){
@@ -311,11 +311,11 @@ std::string BEString(BinaryExpression* b, SemAnalysis sA){
         }
     }
     else if(FunctionCallExpression* l = dynamic_cast<FunctionCallExpression*>(b->left)){
-        if(!fScopeCheck(l->functionName, fScope)) {return false;}
+        if(!fScopeCheck(l->functionName, fScope)) {return nullptr;}
         lType = fScope[l->functionName];
     }
     else if(ArrayAccessExpression* l = dynamic_cast<ArrayAccessExpression*>(b->left)){
-        if(!scopeCheck(l->arrayName, scope)) {return false;}
+        if(!scopeCheck(l->arrayName, scope)) {return nullptr;}
         lType = getNameType(l->arrayName, scope);
     }
 
@@ -324,7 +324,7 @@ std::string BEString(BinaryExpression* b, SemAnalysis sA){
         rTType = r-> type;
     }
     else if(IdentifierExpression* r = dynamic_cast<IdentifierExpression*>(b->right)){
-        if(!scopeCheck(r->name, scope)) {return false;}
+        if(!scopeCheck(r->name, scope)) {return nullptr;}
         rType = getNameType(r->name, scope);
     }
     else if(BinaryExpression* r = dynamic_cast<BinaryExpression*>(b->right)){
@@ -343,11 +343,11 @@ std::string BEString(BinaryExpression* b, SemAnalysis sA){
         }
     }
     else if(FunctionCallExpression* r = dynamic_cast<FunctionCallExpression*>(b->left)){
-        if(!fScopeCheck(r->functionName, fScope)) {return false;}
+        if(!fScopeCheck(r->functionName, fScope)) {return nullptr;}
         lType = fScope[r->functionName];
     }
     else if(ArrayAccessExpression* r = dynamic_cast<ArrayAccessExpression*>(b->left)){
-        if(!scopeCheck(r->arrayName, scope)) {return false;}
+        if(!scopeCheck(r->arrayName, scope)) {return nullptr;}
         lType = getNameType(r->arrayName, scope);
     }
 
@@ -560,6 +560,7 @@ bool ExpVarCheck(Expression* exp, SemAnalysis sA, std::string decT) {
 
         return ExpVarCheck(aE->index, sA, "number");
     }
+    return true;
 }
 
 
@@ -641,7 +642,9 @@ bool ExpCheck(Expression* exp, SemAnalysis sA) {
         else if("boolean" != type) {return false;}
 
         return ExpVarCheck(aE->index, sA, "number");
+    
     }
+    return true;
 }
 
 
