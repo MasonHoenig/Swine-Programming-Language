@@ -75,7 +75,6 @@ void runTests(){
             totalFailed += result.failed;
         }
     }
-    std::cout << "______________________________" << std::endl;
     std::cout << "Total tests passed: " << totalPassed << std::endl;
     std::cout << "Total tests failed: " << totalFailed << std::endl;
 }
