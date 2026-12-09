@@ -948,5 +948,9 @@ std::string Parser::PrintTree(ASTNode* node) {
         output << "        ├── Operator: " << unExpr->op << "\n";
         output << "        └── Right: " << PrintTree(unExpr->right);
     }
+    else if (ExpressionStatement* exprStmt = dynamic_cast<ExpressionStatement*>(node)) {
+        output << "└── ExpressionStatement\n";
+        output << "    └── Expression: \n        " << PrintTree(exprStmt->expression);
+    }
     return output.str();
 }
