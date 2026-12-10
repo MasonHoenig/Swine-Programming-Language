@@ -845,7 +845,7 @@ bool AssignState(AssignmentStatement* node, SemAnalysis& sA) {
     std::string decT;
     std::stack<std::unordered_map<std::string, std::string>> scope = sA.getScope();
 
-    if(!scopeCheck(name, scope)){
+    if(scopeCheck(name, scope)){
         sA.AScError();
         return sA.Analysis();
     }
@@ -895,7 +895,7 @@ bool ReadState(ReadStatement* node, SemAnalysis& sA) {
     {
         std::string n = iE->name;
 
-        if(allScopeCheck(sA, n)) {return true;}
+        if(!allScopeCheck(sA, n)) {return true;}
         else {
             sA.RdScError();
             return false;
@@ -909,7 +909,7 @@ bool ReadState(ReadStatement* node, SemAnalysis& sA) {
 bool GotoState(GotoStatement* node, SemAnalysis& sA) {
     std::string name = node->destinationNode;
 
-    if(!allScopeCheck(sA, name)){
+    if(allScopeCheck(sA, name)){
         sA.GTScError();
         return false;
     }
