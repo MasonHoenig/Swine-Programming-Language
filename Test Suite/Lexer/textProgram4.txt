@@ -1,0 +1,23 @@
+variable number health = 40;
+variable bool key = false;
+
+Node Castle {
+	print("Welcome to the castle choose your path");
+	if (health < 50) {
+		OptionSet {
+			Option("Go to the house?") -> Goto House;
+			Option("Stay in Castle?");	//breaks out of OptionSet
+		}
+	}
+	
+	OptionSet {
+		Option("Go to the bridge") -> Goto Bridge;
+		Option("Go to the river") -> Goto River;
+		if (health < 50) {
+			Option("Go to the graveyard") -> Goto Graveyard;
+		}
+		if (key ==  true) {
+			Option("Go to the dungeon") -> Goto Dungeon;
+		}
+	}
+}

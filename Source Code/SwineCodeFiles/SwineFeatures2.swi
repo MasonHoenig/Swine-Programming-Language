@@ -1,0 +1,104 @@
+function void start() {
+    variable number pingMs = 140;
+    variable number openPorts = 2;
+    variable bool serviceRunning = false;
+
+    print("Starting Host Diagnostic...");
+
+    CheckLatency(pingMs);
+    CheckService(serviceRunning);
+
+    Triage();
+}
+
+function void CheckLatency(number pingMs) {
+    if (pingMs > 100) {
+        print("High latency detected (ms):");
+        print(pingMs);
+    }
+    else if (pingMs > 30) {
+        print("Moderate latency detected (ms):");
+        print(pingMs);
+    }
+    else {
+        print("Latency is within normal range (ms):");
+        print(pingMs);
+    }
+}
+
+function void CheckService(bool serviceRunning) {
+    if (serviceRunning == true) {
+        print("Target service is active.");
+    }
+    else {
+        print("Target service is stopped.");
+    }
+}
+
+Node Triage {
+    variable number retries = 1;
+    variable bool reachable = true;
+
+    print("Select a diagnostic branch:");
+
+    if (reachable == true) {
+        print("Host responds to probe.");
+    }
+    else {
+        print("Host is unreachable.");
+    }
+
+    OptionSet {
+        Option("Inspect firewall and ports") -> Goto FirewallCheck;
+        Option("Inspect service state") -> Goto ServiceCheck;
+        Option("Log status and exit");
+    }
+
+    retries = retries + 1;
+    print("Triage pass count:");
+    print(retries);
+}
+
+Node FirewallCheck {
+    variable number ruleCount = 4;
+    variable bool dropAll = false;
+
+    print("Checking packet filter rules...");
+
+    if (dropAll == true) {
+        print("Default policy blocks traffic.");
+    }
+    else {
+        print("Default policy allows evaluated traffic. Active rules:");
+        print(ruleCount);
+    }
+
+    OptionSet {
+        Option("Check service state") -> Goto ServiceCheck;
+        Option("Return to triage menu") -> Goto Triage;
+    }
+}
+
+Node ServiceCheck {
+    variable number exitCode = 1;
+    variable bool restarted = false;
+
+    print("Checking daemon status...");
+
+    if (exitCode != 0) {
+        restarted = true;
+        print("Non-zero exit code detected; restart queued.");
+    }
+    else {
+        print("Daemon exited cleanly.");
+    }
+
+    if (restarted == true) {
+        print("Restart flag set.");
+    }
+
+    OptionSet {
+        Option("Return to triage menu") -> Goto Triage;
+        Option("Inspect firewall and ports") -> Goto FirewallCheck;
+    }
+}

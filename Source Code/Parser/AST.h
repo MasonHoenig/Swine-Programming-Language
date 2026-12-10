@@ -85,7 +85,7 @@ public:
 class ArrayDeclaration : public Statement {
 public:
     std::string varType; // Ex: number
-    std::string identifier; // Variable Name
+    std::string identifier; // Variable Name for array
     Expression* size; // The size inside the brackets
     std::vector<Expression*> elements; // The initialized elements, if any
 };

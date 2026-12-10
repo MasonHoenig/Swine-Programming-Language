@@ -1,0 +1,110 @@
+variable number pressure = 101;
+variable bool doorLocked = true;
+variable number battery = 100;
+variable bool hasKeycard = false;
+
+function void start() {
+    variable number scans = 0;
+
+    print("Booting Outpost Terminal...");
+
+    CheckBattery(battery);
+    LogScan(scans);
+
+    Airlock();
+}
+
+function void CheckBattery(number battery) {
+    if (battery > 70) {
+        print("Suit battery is charged.");
+    }
+    else if (battery > 30) {
+        print("Suit battery is at medium power.");
+    }
+    else {
+        print("Warning: Low battery.");
+    }
+}
+
+function void LogScan(number scans) {
+    scans = scans + 1;
+    print("Total scans logged:");
+    print(scans);
+}
+
+Node Airlock {
+    print("You stand inside the main airlock.");
+
+    pressure = pressure - 15;
+    print("Current cabin pressure:");
+    print(pressure);
+
+    if (pressure == 101) {
+        print("Cabin pressure is nominal.");
+    }
+    else if (pressure > 70) {
+        print("Minor pressure drop detected.");
+    }
+    else {
+        print("Warning: Cabin pressure dropping dangerously low.");
+    }
+
+    OptionSet {
+        Option("Enter the server bay") -> Goto ServerBay;
+        Option("Check the supply locker") -> Goto Locker;
+        Option("Wait by the hatch");
+    }
+
+    doorLocked = false;
+    print("Airlock hatch unsealed.");
+}
+
+Node ServerBay {
+    variable number alerts = 2;
+    variable bool patched = false;
+
+    print("Racks of servers hum in the dark bay.");
+
+    pressure = pressure - 10;
+    battery = battery - 15;
+
+    if (alerts > 0) {
+        alerts = alerts - 1;
+        patched = true;
+        print("Applied one security patch. Remaining alerts:");
+        print(alerts);
+    }
+    else {
+        print("No active alerts.");
+    }
+
+    print("Updated cabin pressure and suit battery:");
+    print(pressure);
+    print(battery);
+
+    OptionSet {
+        Option("Return to the airlock") -> Goto Airlock;
+        Option("Head to the supply locker") -> Goto Locker;
+    }
+}
+
+Node Locker {
+    variable number spareCells = 1;
+
+    print("You open the maintenance locker.");
+
+    if (spareCells >= 1) {
+        battery = battery + 20;
+        print("Installed spare cell. Suit battery:");
+        print(battery);
+    }
+
+    hasKeycard = true;
+    print("You picked up a master keycard.");
+    print(hasKeycard);
+
+    OptionSet {
+        Option("Return to the airlock") -> Goto Airlock;
+        Option("Inspect the server bay") -> Goto ServerBay;
+    }
+}

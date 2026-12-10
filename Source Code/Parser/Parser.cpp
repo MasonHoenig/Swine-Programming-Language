@@ -102,10 +102,10 @@ Statement* Parser::parseStatement() {
             return parseWhileLoop();
         }
         else if (peek().value == "variable" || peek().value == "constant") {
-            if (peekNext().value == "array") { // check if array
-                return parseArrayDeclaration();
-            }
             return parseVariableDeclaration();
+        }
+        else if (peek().value == "array") { // check if array
+            return parseArrayDeclaration();
         }
         else if (peek().value == "if"){
             return parseIfStatement();
@@ -395,8 +395,6 @@ ReadStatement* Parser::parseReadStatement() {
 
 ArrayDeclaration* Parser::parseArrayDeclaration() {
     ArrayDeclaration* decl = new ArrayDeclaration();
-    //consume variable
-    match(TokenType::Keyword);
     //consume array
     match(TokenType::Keyword);
     //get type of array
@@ -949,6 +947,10 @@ std::string Parser::PrintTree(ASTNode* node) {
         output << "UnaryExpression\n";
         output << "        ├── Operator: " << unExpr->op << "\n";
         output << "        └── Right: " << PrintTree(unExpr->right);
+    }
+    else if (ExpressionStatement* exprStmt = dynamic_cast<ExpressionStatement*>(node)) {
+        output << "└── ExpressionStatement\n";
+        output << "    └── Expression: \n        " << PrintTree(exprStmt->expression);
     }
     return output.str();
 }
