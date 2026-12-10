@@ -319,8 +319,7 @@ class SemAnalysis {
         }
 
         void addToScope(std::string name, std::string type){
-            std::unordered_map<std::string, std::string> m = Scope.top();
-            m[name] = type;
+            Scope.top()[name] = type;
         }
 
         void addTofScope(std::string name, std::string type){
