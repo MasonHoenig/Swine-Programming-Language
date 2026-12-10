@@ -20,8 +20,18 @@ class SemAnalysis {
         bool inNd;
         bool inOpSetSt;
         std::string lastDecTinF;
+        std::string varDecType;
+        std::string arrayDecType;
 
     public:
+
+        void addVarType(std::string decT){
+            varDecType = decT;
+        }
+
+        void addarrayType(std::string decT){
+            arrayDecType = decT;
+        }
 
         /* Error Messages */
         void VDExError() {
@@ -192,7 +202,7 @@ class SemAnalysis {
         }
 
         void bE10(std::string type, std::string Tt){
-            std::string error = "lType and right Token Type compared and returned false! type: " + type + "TokenType: " + Tt;
+            std::string error = "lType and right Token Type compared and returned false! type: " + type + " TokenType: " + Tt + " Varialbe Declared Type: " + varDecType;
             fMessage.push_back(error);
         }   
 
@@ -286,7 +296,7 @@ class SemAnalysis {
         }
 
         void eE8(std::string t){
-            std::string error = "ArrayAccessExpression: type in the scope isn't a decimal, number, word, or boolean! type: " + t;
+            std::string error = "ArrayAccessExpression: type in the scope isn't a decimal, number, word, or boolean! type: " + t + " Actual declared array type: " + arrayDecType;
             fMessage.push_back(error);
         }
 

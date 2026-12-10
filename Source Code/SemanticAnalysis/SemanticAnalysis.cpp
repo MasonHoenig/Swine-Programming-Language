@@ -721,6 +721,7 @@ bool variableDec(VariableDeclaration* node, SemAnalysis& sA) {
         sA.VDScError();
         return sA.Analysis();
     }
+    sA.addVarType(decT);
 
     return sA.Analysis();
 }
@@ -771,7 +772,7 @@ bool ArrayDec(ArrayDeclaration* node, SemAnalysis& sA) {
     //checking vector of ArrayAccessExpression
     std::vector<Expression*> e = node->elements;
     for(int i = 0; i < e.size();i++){
-        if(!ExpVarCheck(e[i], sA, "number")){
+        if(!ExpVarCheck(e[i], sA, decT)){
             sA.ADeExError();
             return sA.Analysis();
         }
@@ -782,6 +783,8 @@ bool ArrayDec(ArrayDeclaration* node, SemAnalysis& sA) {
         sA.ADScError();
         return sA.Analysis();
     }
+    sA.addarrayType(decT);
+    
     return sA.Analysis();
 }
 
