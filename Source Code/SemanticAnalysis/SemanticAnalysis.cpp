@@ -289,7 +289,7 @@ std::string BEString(BinaryExpression* b, SemAnalysis& sA){
         lTType = l->type;
     }
     else if(IdentifierExpression* l = dynamic_cast<IdentifierExpression*>(b->left)){
-        if(!scopeCheck(l->name, scope)) {return nullptr;}
+        if(scopeCheck(l->name, scope)) {return nullptr;}
         lType = getNameType(l->name, scope);
     }
     else if(BinaryExpression* l = dynamic_cast<BinaryExpression*>(b->left)){
@@ -308,11 +308,11 @@ std::string BEString(BinaryExpression* b, SemAnalysis& sA){
         }
     }
     else if(FunctionCallExpression* l = dynamic_cast<FunctionCallExpression*>(b->left)){
-        if(!fScopeCheck(l->functionName, fScope)) {return nullptr;}
+        if(fScopeCheck(l->functionName, fScope)) {return nullptr;}
         lType = fScope[l->functionName];
     }
     else if(ArrayAccessExpression* l = dynamic_cast<ArrayAccessExpression*>(b->left)){
-        if(!scopeCheck(l->arrayName, scope)) {return nullptr;}
+        if(scopeCheck(l->arrayName, scope)) {return nullptr;}
         lType = getNameType(l->arrayName, scope);
     }
 
@@ -321,7 +321,7 @@ std::string BEString(BinaryExpression* b, SemAnalysis& sA){
         rTType = r-> type;
     }
     else if(IdentifierExpression* r = dynamic_cast<IdentifierExpression*>(b->right)){
-        if(!scopeCheck(r->name, scope)) {return nullptr;}
+        if(scopeCheck(r->name, scope)) {return nullptr;}
         rType = getNameType(r->name, scope);
     }
     else if(BinaryExpression* r = dynamic_cast<BinaryExpression*>(b->right)){
@@ -340,11 +340,11 @@ std::string BEString(BinaryExpression* b, SemAnalysis& sA){
         }
     }
     else if(FunctionCallExpression* r = dynamic_cast<FunctionCallExpression*>(b->left)){
-        if(!fScopeCheck(r->functionName, fScope)) {return nullptr;}
+        if(fScopeCheck(r->functionName, fScope)) {return nullptr;}
         lType = fScope[r->functionName];
     }
     else if(ArrayAccessExpression* r = dynamic_cast<ArrayAccessExpression*>(b->left)){
-        if(!scopeCheck(r->arrayName, scope)) {return nullptr;}
+        if(scopeCheck(r->arrayName, scope)) {return nullptr;}
         lType = getNameType(r->arrayName, scope);
     }
 
@@ -400,7 +400,7 @@ bool bExpCheck(BinaryExpression* b, SemAnalysis& sA){
         lTType = l->type;
     }
     else if(IdentifierExpression* l = dynamic_cast<IdentifierExpression*>(b->left)){
-        if(!scopeCheck(l->name, scope)) {sA.bE1(); return false;}
+        if(scopeCheck(l->name, scope)) {sA.bE1(); return false;}
         lType = getNameType(l->name, scope);
         sA.saveVarName(l->name);
     }
@@ -421,11 +421,11 @@ bool bExpCheck(BinaryExpression* b, SemAnalysis& sA){
         }
     }
     else if(FunctionCallExpression* l = dynamic_cast<FunctionCallExpression*>(b->left)){
-        if(!fScopeCheck(l->functionName, fScope)) {sA.bE3(); return false;}
+        if(fScopeCheck(l->functionName, fScope)) {sA.bE3(); return false;}
         lType = fScope[l->functionName];
     }
     else if(ArrayAccessExpression* l = dynamic_cast<ArrayAccessExpression*>(b->left)){
-        if(!scopeCheck(l->arrayName, scope)) {sA.bE4(); return false;}
+        if(scopeCheck(l->arrayName, scope)) {sA.bE4(); return false;}
         lType = getNameType(l->arrayName, scope);
     }
 
@@ -434,7 +434,7 @@ bool bExpCheck(BinaryExpression* b, SemAnalysis& sA){
         rTType = r-> type;
     }
     else if(IdentifierExpression* r = dynamic_cast<IdentifierExpression*>(b->right)){
-        if(!scopeCheck(r->name, scope)) {sA.bE5(); return false;}
+        if(scopeCheck(r->name, scope)) {sA.bE5(); return false;}
         rType = getNameType(r->name, scope);
     }
     else if(BinaryExpression* r = dynamic_cast<BinaryExpression*>(b->right)){
@@ -454,11 +454,11 @@ bool bExpCheck(BinaryExpression* b, SemAnalysis& sA){
         }
     }
     else if(FunctionCallExpression* r = dynamic_cast<FunctionCallExpression*>(b->left)){
-        if(!fScopeCheck(r->functionName, fScope)) {sA.bE7(); return false;}
+        if(fScopeCheck(r->functionName, fScope)) {sA.bE7(); return false;}
         lType = fScope[r->functionName];
     }
     else if(ArrayAccessExpression* r = dynamic_cast<ArrayAccessExpression*>(b->left)){
-        if(!scopeCheck(r->arrayName, scope)) {sA.bE8(); return false;}
+        if(scopeCheck(r->arrayName, scope)) {sA.bE8(); return false;}
         lType = getNameType(r->arrayName, scope);
     }
 
@@ -525,7 +525,7 @@ bool ExpVarCheck(Expression* exp, SemAnalysis& sA, std::string decT) {
     {
         std::string n = iE->name;
 
-        if(!allScopeCheck(sA, n)) {sA.evE2(); return false;} 
+        if(allScopeCheck(sA, n)) {sA.evE2(); return false;} 
 
         if(decT == getNameType(n, scope))
         {
@@ -573,7 +573,7 @@ bool ExpVarCheck(Expression* exp, SemAnalysis& sA, std::string decT) {
     {
         std::string n = fE->functionName;
 
-        if(!fScopeCheck(n, fScope)) {sA.evE8(); return false;} 
+        if(fScopeCheck(n, fScope)) {sA.evE8(); return false;} 
 
         if(decT == fScope[n])
         {
@@ -586,7 +586,7 @@ bool ExpVarCheck(Expression* exp, SemAnalysis& sA, std::string decT) {
     {
         std::string n = aE->arrayName;
 
-        if(!allScopeCheck(sA, n)) {sA.evE10(); return false;} 
+        if(allScopeCheck(sA, n)) {sA.evE10(); return false;} 
 
         if(decT != getNameType(n, scope)) {sA.evE11(); return false;}
 
@@ -629,7 +629,7 @@ bool ExpCheck(Expression* exp, SemAnalysis& sA) {
     {
         std::string n = iE->name;
 
-        if(!allScopeCheck(sA, n)) {sA.eE2(); return false;} 
+        if(allScopeCheck(sA, n)) {sA.eE2(); return false;} 
 
         return true;
     }
@@ -657,7 +657,7 @@ bool ExpCheck(Expression* exp, SemAnalysis& sA) {
     {
         std::string n = fE->functionName;
 
-        if(!fScopeCheck(n, fScope)) {sA.eE5(); return false;} 
+        if(fScopeCheck(n, fScope)) {sA.eE5(); return false;} 
 
         if("decimal" == fScope[n]){
             return true;
@@ -681,7 +681,7 @@ bool ExpCheck(Expression* exp, SemAnalysis& sA) {
     {
         std::string n = aE->arrayName;
 
-        if(!allScopeCheck(sA, n)) {sA.eE7(); return false;} 
+        if(allScopeCheck(sA, n)) {sA.eE7(); return false;} 
 
         std::string type = getNameType(n, scope);
 
