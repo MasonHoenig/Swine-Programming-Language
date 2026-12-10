@@ -222,8 +222,9 @@ class SemAnalysis {
 
 
         /*  Expression Variable Check Errors */
-        void evE1(){
-            fMessage.push_back("Literal Expression: the declared type is different compared to the actual Token Type!");
+        void evE1(std::string t){
+            std::string error = "Literal Expression: the declared type is different compared to the actual Token Type! Token Type: " + t;
+            fMessage.push_back(error);
         }
 
         void evE2() {
@@ -395,6 +396,8 @@ class SemAnalysis {
         }
 
         SemAnalysis(Program* node){
+            std::unordered_map<std::string, std::string> m;
+            Scope.push(m);
             analysis = true;
             fMessage = {};
             inFunct = false;
