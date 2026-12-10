@@ -402,6 +402,7 @@ bool bExpCheck(BinaryExpression* b, SemAnalysis& sA){
     else if(IdentifierExpression* l = dynamic_cast<IdentifierExpression*>(b->left)){
         if(!scopeCheck(l->name, scope)) {sA.bE1(); return false;}
         lType = getNameType(l->name, scope);
+        sA.saveVarName(l->name);
     }
     else if(BinaryExpression* l = dynamic_cast<BinaryExpression*>(b->left)){
         lType = BEString(l, sA);
@@ -721,7 +722,6 @@ bool variableDec(VariableDeclaration* node, SemAnalysis& sA) {
         sA.VDScError();
         return sA.Analysis();
     }
-    sA.addVarType(decT);
 
     return sA.Analysis();
 }
@@ -784,7 +784,7 @@ bool ArrayDec(ArrayDeclaration* node, SemAnalysis& sA) {
         return sA.Analysis();
     }
     sA.addarrayType(decT);
-    
+
     return sA.Analysis();
 }
 

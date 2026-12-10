@@ -21,9 +21,14 @@ class SemAnalysis {
         bool inOpSetSt;
         std::string lastDecTinF;
         std::string varDecType;
+        std::string varName;
         std::string arrayDecType;
 
     public:
+
+        void saveVarName(std::string name){
+            varName = name;
+        }
 
         void addVarType(std::string decT){
             varDecType = decT;
@@ -202,7 +207,8 @@ class SemAnalysis {
         }
 
         void bE10(std::string type, std::string Tt){
-            std::string error = "lType and right Token Type compared and returned false! type: " + type + " TokenType: " + Tt + " Varialbe Declared Type: " + varDecType;
+            std::string typeinScope = Scope.top()[varName];
+            std::string error = "lType and right Token Type compared and returned false! type: " + type + " TokenType: " + Tt + " Var Type in actual scope: " + typeinScope;
             fMessage.push_back(error);
         }   
 
