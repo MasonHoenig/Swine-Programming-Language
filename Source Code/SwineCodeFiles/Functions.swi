@@ -1,0 +1,26 @@
+function void start() {
+    print("Math Function Test");
+
+    variable number x = 0;
+    variable number y = 0;
+    print("Enter your first number: ");
+    read(x);
+    print("Enter your second number: ");
+    read(y);
+
+    print(AddNumbers(x, y));
+    print(SubtractNumbers(x, y));
+    print(MultiplyNumbers(x, y));
+}
+
+function number AddNumbers(number a, number b) {
+    return a + b;
+}
+
+function number SubtractNumbers(number a, number b) {
+    return a - b;
+}
+
+function number MultiplyNumbers(number a, number b) {
+    return a * b;
+}
