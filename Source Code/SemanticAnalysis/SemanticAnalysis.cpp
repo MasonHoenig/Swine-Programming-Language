@@ -518,7 +518,7 @@ bool ExpVarCheck(Expression* exp, SemAnalysis& sA, std::string decT) {
         
         if(!compareTType(decT, actT)) {
             std::string t = TtoString(actT);
-            sA.evE1(t);
+            sA.evE1(t, decT);
             return false;
         }
     }

@@ -222,8 +222,8 @@ class SemAnalysis {
 
 
         /*  Expression Variable Check Errors */
-        void evE1(std::string t){
-            std::string error = "Literal Expression: the declared type is different compared to the actual Token Type! Token Type: " + t;
+        void evE1(std::string t, std::string decT){
+            std::string error = "Literal Expression: the declared type is different compared to the actual Token Type! Token Type: " + t + " DecT: " + decT;
             fMessage.push_back(error);
         }
 
