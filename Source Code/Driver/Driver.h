@@ -6,7 +6,8 @@
 
 #include "../Lexer/Lexer.h"
 #include "../Parser/Parser.h"
-#include "../CodeGeneration/CodeGeneration.h"
 #include "../Parser/AST.h"
+#include "../SemanticAnalysis/SemanticAnalysis.h"
+#include "../CodeGeneration/CodeGeneration.h"
 
 int RunCompiler(const std::string& inputPath);
