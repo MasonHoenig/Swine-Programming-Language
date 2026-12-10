@@ -275,7 +275,7 @@ bool compareTType(std::string dT, TokenType aT) {
 
 //This runs when their is another BinaryExpression called in a BinaryExpression
 //gets the String of the type that is in the Expression, returns "False" if Variables aren't the same
-std::string BEString(BinaryExpression* b, SemAnalysis sA){
+std::string BEString(BinaryExpression* b, SemAnalysis& sA){
     TokenType lTType;
     std::string lType;
     TokenType rTType;
@@ -386,7 +386,7 @@ std::string BEString(BinaryExpression* b, SemAnalysis sA){
 }
 
 //Checking to see if the left and right sides are the same variable
-bool bExpCheck(BinaryExpression* b, SemAnalysis sA){
+bool bExpCheck(BinaryExpression* b, SemAnalysis& sA){
     TokenType lTType;
     std::string lType;
     TokenType rTType;
@@ -400,12 +400,13 @@ bool bExpCheck(BinaryExpression* b, SemAnalysis sA){
         lTType = l->type;
     }
     else if(IdentifierExpression* l = dynamic_cast<IdentifierExpression*>(b->left)){
-        if(!scopeCheck(l->name, scope)) {return false;}
+        if(!scopeCheck(l->name, scope)) {sA.bE1(); return false;}
         lType = getNameType(l->name, scope);
     }
     else if(BinaryExpression* l = dynamic_cast<BinaryExpression*>(b->left)){
         lType = BEString(l, sA);
         if(lType == "false"){
+            sA.bE2();
             return false;
         }
     }
@@ -419,11 +420,11 @@ bool bExpCheck(BinaryExpression* b, SemAnalysis sA){
         }
     }
     else if(FunctionCallExpression* l = dynamic_cast<FunctionCallExpression*>(b->left)){
-        if(!fScopeCheck(l->functionName, fScope)) {return false;}
+        if(!fScopeCheck(l->functionName, fScope)) {sA.bE3(); return false;}
         lType = fScope[l->functionName];
     }
     else if(ArrayAccessExpression* l = dynamic_cast<ArrayAccessExpression*>(b->left)){
-        if(!scopeCheck(l->arrayName, scope)) {return false;}
+        if(!scopeCheck(l->arrayName, scope)) {sA.bE4(); return false;}
         lType = getNameType(l->arrayName, scope);
     }
 
@@ -432,12 +433,13 @@ bool bExpCheck(BinaryExpression* b, SemAnalysis sA){
         rTType = r-> type;
     }
     else if(IdentifierExpression* r = dynamic_cast<IdentifierExpression*>(b->right)){
-        if(!scopeCheck(r->name, scope)) {return false;}
+        if(!scopeCheck(r->name, scope)) {sA.bE5(); return false;}
         rType = getNameType(r->name, scope);
     }
     else if(BinaryExpression* r = dynamic_cast<BinaryExpression*>(b->right)){
         rType = BEString(r, sA);
         if(rType == "false"){
+            sA.bE6();
             return false;
         }
     }
@@ -451,11 +453,11 @@ bool bExpCheck(BinaryExpression* b, SemAnalysis sA){
         }
     }
     else if(FunctionCallExpression* r = dynamic_cast<FunctionCallExpression*>(b->left)){
-        if(!fScopeCheck(r->functionName, fScope)) {return false;}
+        if(!fScopeCheck(r->functionName, fScope)) {sA.bE7(); return false;}
         lType = fScope[r->functionName];
     }
     else if(ArrayAccessExpression* r = dynamic_cast<ArrayAccessExpression*>(b->left)){
-        if(!scopeCheck(r->arrayName, scope)) {return false;}
+        if(!scopeCheck(r->arrayName, scope)) {sA.bE8(); return false;}
         lType = getNameType(r->arrayName, scope);
     }
 
@@ -465,30 +467,46 @@ bool bExpCheck(BinaryExpression* b, SemAnalysis sA){
             if(lType == rType){
                 return true;
             }
+            else {
+                sA.bE9();
+                return false;
+            }
         }
         else{
-            return compareTType(lType, rTType);
+            if (compareTType(lType, rTType)){
+                return true;
+            }
+            else{
+                sA.bE10();
+                return false;
+            }
         }
     }
     else {
         if(rTType == TokenType::UNKNOWN){
-            return compareTType(rType, lTType);
+            if (compareTType(rType, lTType)){
+                return true;
+            }
+            else{
+                sA.bE11();
+                return false;
+            }
         }
         else{
             if(lTType == rTType){
                 return true;
             }
             else{
+                sA.bE12();
                 return false;
             }
         }
     }
-    return false;
 }
 
 
 //Looking to see if a declared type is the same in an expression that is given
-bool ExpVarCheck(Expression* exp, SemAnalysis sA, std::string decT) {
+bool ExpVarCheck(Expression* exp, SemAnalysis& sA, std::string decT) {
     std::stack<std::unordered_map<std::string, std::string>> scope = sA.getScope();
     std::unordered_map<std::string, std::string> fScope = sA.getfScope();
 
@@ -497,6 +515,7 @@ bool ExpVarCheck(Expression* exp, SemAnalysis sA, std::string decT) {
         TokenType actT = lE->type;
         
         if(!compareTType(decT, actT)) {
+            sA.evE1();
             return false;
         }
     }
@@ -504,17 +523,23 @@ bool ExpVarCheck(Expression* exp, SemAnalysis sA, std::string decT) {
     {
         std::string n = iE->name;
 
-        if(!allScopeCheck(sA, n)) {return false;} 
+        if(!allScopeCheck(sA, n)) {sA.evE2(); return false;} 
 
         if(decT == getNameType(n, scope))
         {
             return true;
         }
+        sA.evE3();
         return false;
     }
     else if(BinaryExpression* bE = dynamic_cast<BinaryExpression*>(exp))
     {
-        return bExpCheck(bE, sA);
+        //return bExpCheck(bE, sA);
+        if(bExpCheck(bE, sA)){
+            return true;
+        }
+        sA.evE4();
+        return false;
     }
     else if(UnaryExpression* uE = dynamic_cast<UnaryExpression*>(exp))
     {
@@ -522,47 +547,60 @@ bool ExpVarCheck(Expression* exp, SemAnalysis sA, std::string decT) {
 
         if(op == "not") {
             if(decT != "boolean") {
+                sA.evE5();
                 return false;
             }
         }
         else {
             if(decT != "number") {
+                sA.evE6();
                 return false;
             }
         }
 
         Expression* e = uE->right;
 
-        return ExpVarCheck(e, sA, decT);
+        //return ExpVarCheck(e, sA, decT);
+        if(ExpVarCheck(e, sA, decT)){
+            return true;
+        }
+        sA.evE7();
+        return false;
     }
     else if(FunctionCallExpression* fE = dynamic_cast<FunctionCallExpression*>(exp))
     {
         std::string n = fE->functionName;
 
-        if(!fScopeCheck(n, fScope)) {return false;} 
+        if(!fScopeCheck(n, fScope)) {sA.evE8(); return false;} 
 
         if(decT == fScope[n])
         {
             return true;
         }
+        sA.evE9();
         return false;
     }
     else if(ArrayAccessExpression* aE = dynamic_cast<ArrayAccessExpression*>(exp))
     {
         std::string n = aE->arrayName;
 
-        if(!allScopeCheck(sA, n)) {return false;} 
+        if(!allScopeCheck(sA, n)) {sA.evE10(); return false;} 
 
-        if(!(decT == getNameType(n, scope))) {return false;}
+        if(decT != getNameType(n, scope)) {sA.evE11(); return false;}
 
-        return ExpVarCheck(aE->index, sA, "number");
+        //return ExpVarCheck(aE->index, sA, "number");
+        if(ExpVarCheck(aE->index, sA, "number")){
+            return true;
+        }
+        sA.evE12();
+        return false;
     }
     return true;
 }
 
 
 //Checking the expression that is a Statement / checking print statement
-bool ExpCheck(Expression* exp, SemAnalysis sA) {
+bool ExpCheck(Expression* exp, SemAnalysis& sA) {
     std::stack<std::unordered_map<std::string, std::string>> scope = sA.getScope();
     std::unordered_map<std::string, std::string> fScope = sA.getfScope();
 
@@ -582,31 +620,42 @@ bool ExpCheck(Expression* exp, SemAnalysis sA) {
         else if(compareTType("boolean", actT)) {
             return true;
         }
+        sA.eE1();
         return false;
     }
     else if(IdentifierExpression* iE = dynamic_cast<IdentifierExpression*>(exp))
     {
         std::string n = iE->name;
 
-        if(!allScopeCheck(sA, n)) {return false;} 
+        if(!allScopeCheck(sA, n)) {sA.eE2(); return false;} 
 
         return true;
     }
     else if(BinaryExpression* bE = dynamic_cast<BinaryExpression*>(exp))
     {
-        return bExpCheck(bE, sA);
+        //return bExpCheck(bE, sA);
+        if(bExpCheck(bE, sA)){
+            return true;
+        }
+        sA.eE3();
+        return false;
     }
     else if(UnaryExpression* uE = dynamic_cast<UnaryExpression*>(exp))
     {
         Expression* e = uE->right;
 
-        return ExpCheck(e, sA);
+        //return ExpCheck(e, sA);
+        if(ExpCheck(e, sA)){
+            return true;
+        }
+        sA.eE4();
+        return false;
     }
     else if(FunctionCallExpression* fE = dynamic_cast<FunctionCallExpression*>(exp))
     {
         std::string n = fE->functionName;
 
-        if(!fScopeCheck(n, fScope)) {return false;} 
+        if(!fScopeCheck(n, fScope)) {sA.eE5(); return false;} 
 
         if("decimal" == fScope[n]){
             return true;
@@ -623,23 +672,28 @@ bool ExpCheck(Expression* exp, SemAnalysis sA) {
         else if("void" == fScope[n]){
             return true;
         }
+        sA.eE6();
         return false;
     }
     else if(ArrayAccessExpression* aE = dynamic_cast<ArrayAccessExpression*>(exp))
     {
         std::string n = aE->arrayName;
 
-        if(!allScopeCheck(sA, n)) {return false;} 
+        if(!allScopeCheck(sA, n)) {sA.eE7(); return false;} 
 
         std::string type = getNameType(n, scope);
 
         if("decimal" == type) {}
         else if("number" == type) {}
         else if("word" == type) {}
-        else if("boolean" != type) {return false;}
+        else if("boolean" != type) {sA.eE8(); return false;}
 
-        return ExpVarCheck(aE->index, sA, "number");
-    
+        //return ExpVarCheck(aE->index, sA, "number");
+        if(ExpVarCheck(aE->index, sA, "number")){
+            return true;
+        }
+        sA.eE9();
+        return false;
     }
     return true;
 }

@@ -154,6 +154,144 @@ class SemAnalysis {
             fMessage.push_back("N: The declared Node name is already in the scope (allScopeCheck == false)!");
         }
 
+        /*  Binary Expression Errors  */
+        void bE1(){
+            fMessage.push_back("Left side: Identifier Expression scope check returned false!");
+        }
+
+        void bE2() {
+            fMessage.push_back("Left side: Binary Expression called again returned 'false'!");
+        }
+
+        void bE3(){
+            fMessage.push_back("Left Side: Function Call Expression fScopecheck returned false!");
+        }
+
+        void bE4(){
+            fMessage.push_back("Left Side: Array Access Expression scope check returned false!");
+        }
+
+        void bE5(){
+            fMessage.push_back("Right side: Identifier Expression scope check returned false!");
+        }
+
+        void bE6() {
+            fMessage.push_back("Right side: Binary Expression called again returned 'false'!");
+        }
+
+        void bE7(){
+            fMessage.push_back("Right Side: Function Call Expression fScopecheck returned false!");
+        }
+
+        void bE8(){
+            fMessage.push_back("Right Side: Array Access Expression scope check returned false!");
+        }
+
+        void bE9(){
+            fMessage.push_back("lType and rType compared and returned false!");
+        }
+
+        void bE10(){
+            fMessage.push_back("lType and right Token Type compared and returned false!");
+        }   
+
+        void bE11(){
+            fMessage.push_back("rType and left Token Type compared and returned false!");
+        }
+
+        void bE12(){
+            fMessage.push_back("Left Token type compared to Right Token type and returned false!");
+        }
+
+
+        /*  Expression Variable Check Errors */
+        void evE1(){
+            fMessage.push_back("Literal Expression: the declared type is different compared to the actual Token Type!");
+        }
+
+        void evE2() {
+            fMessage.push_back("Identifier Expression: ran All scope check and returned false!");
+        }
+
+        void evE3(){
+            fMessage.push_back("Identifier Expression: the declared type did not equal the Name Type in the scope!");
+        }
+
+        void evE4(){
+            fMessage.push_back("BinaryExpression: bExpCheck returned false!");
+        }
+
+        void evE5(){
+            fMessage.push_back("UnaryExpression: op is 'not' and the decT is not a 'boolean'!");
+        }
+
+        void evE6(){
+            fMessage.push_back("UnaryExpression: op isn't 'not' and decT isn't a 'number'!");
+        }
+
+        void evE7(){
+            fMessage.push_back("UnaryExpression: ExpVarCheck for uE->right returned false!");
+        }
+
+        void evE8(){
+            fMessage.push_back("FunctionCallExpression: fScope check returned false!");
+        }
+
+        void evE9(){
+            fMessage.push_back("FunctionCallExpression: the DecT doesn't equal the fScope actual type!");
+        }
+
+        void evE10(){
+            fMessage.push_back("ArrayAccessExpression: the all scope check for the name returned false!");
+        }
+
+        void evE11(){
+            fMessage.push_back("ArrayAccessExpression: the DecT doesn't equal the name type in the scope!");
+        }
+
+        void evE12(){
+            fMessage.push_back("ArrayAccessExpression: the ExpVarCheck of aE->index returned false!");
+        }
+
+
+
+        /*  Expression Check Errors */
+        void eE1(){
+            fMessage.push_back("LiteralExpression: the actual Token type isn't a decimal, number, word, or boolean!");
+        }
+
+        void eE2() {
+            fMessage.push_back("IdentifierExpression: all scope check was ran and returned false!");
+        }
+
+        void eE3(){
+            fMessage.push_back("BinaryExpression: bExpCheck returned false!");
+        }
+
+        void eE4(){
+            fMessage.push_back("UnaryExpression: ExpCheck of uE->right returned false!");
+        }
+
+        void eE5(){
+            fMessage.push_back("FunctionCallExpression: fscope check ran and returned false!");
+        }
+
+        void eE6(){
+            fMessage.push_back("FunctionCallExpression: type in the scope isn't a decimal, number, word, boolean, or void!");
+        }
+
+        void eE7(){
+            fMessage.push_back("ArrayAccessExpression: all scope check ran and returned false!");
+        }
+
+        void eE8(){
+            fMessage.push_back("ArrayAccessExpression: type in the scope isn't a decimal, number, word, or boolean!");
+        }
+
+        void eE9(){
+            fMessage.push_back("ArrayAccessExpression: ExpVarCheck for aE->index returned false!");
+        }
+
 
         /* Other SemAnalysis functions */
 
