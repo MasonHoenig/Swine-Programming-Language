@@ -327,7 +327,7 @@ std::string BEString(BinaryExpression* b, SemAnalysis& sA){
             lType = "number";
         }
     }
-    else if(FunctionCallExpression* l = dynamic_cast<FunctionCallExpression*>(b->left)){
+    else if(dynamic_cast<FunctionCallExpression*>(b->left)){
         return "true";
     }
     else if(ArrayAccessExpression* l = dynamic_cast<ArrayAccessExpression*>(b->left)){
@@ -361,7 +361,7 @@ std::string BEString(BinaryExpression* b, SemAnalysis& sA){
             rType = "number";
         }
     }
-    else if(FunctionCallExpression* r = dynamic_cast<FunctionCallExpression*>(b->left)){
+    else if(dynamic_cast<FunctionCallExpression*>(b->left)){
         return "true";
     }
     else if(ArrayAccessExpression* r = dynamic_cast<ArrayAccessExpression*>(b->left)){
@@ -444,7 +444,7 @@ bool bExpCheck(BinaryExpression* b, SemAnalysis& sA){
             lType = "number";
         }
     }
-    else if(FunctionCallExpression* l = dynamic_cast<FunctionCallExpression*>(b->left)){
+    else if(dynamic_cast<FunctionCallExpression*>(b->left)){
         return true;
     }
     else if(ArrayAccessExpression* l = dynamic_cast<ArrayAccessExpression*>(b->left)){
@@ -479,7 +479,7 @@ bool bExpCheck(BinaryExpression* b, SemAnalysis& sA){
             rType = "number";
         }
     }
-    else if(FunctionCallExpression* r = dynamic_cast<FunctionCallExpression*>(b->left)){
+    else if(dynamic_cast<FunctionCallExpression*>(b->left)){
         return true;
     }
     else if(ArrayAccessExpression* r = dynamic_cast<ArrayAccessExpression*>(b->left)){
@@ -595,7 +595,7 @@ bool ExpVarCheck(Expression* exp, SemAnalysis& sA, std::string decT) {
         sA.evE7();
         return false;
     }
-    else if(FunctionCallExpression* fE = dynamic_cast<FunctionCallExpression*>(exp))
+    else if(dynamic_cast<FunctionCallExpression*>(exp))
     {
         return true;
     }
@@ -670,7 +670,7 @@ bool ExpCheck(Expression* exp, SemAnalysis& sA) {
         sA.eE4();
         return false;
     }
-    else if(FunctionCallExpression* fE = dynamic_cast<FunctionCallExpression*>(exp))
+    else if(dynamic_cast<FunctionCallExpression*>(exp))
     {
         return true;
     }
