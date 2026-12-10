@@ -777,6 +777,9 @@ bool FunctionDec(FunctionDeclaration* node, SemAnalysis& sA) {
         return false;
     }
 
+    sA.addTofScope(name, decT);
+    sA.inFunction();
+
     for(int i = 0; i < params.size();i++){
         std::pair<std::string, std::string> p = params[i];
         if(!allScopeCheck(sA, p.second)) {
@@ -785,10 +788,6 @@ bool FunctionDec(FunctionDeclaration* node, SemAnalysis& sA) {
         }
         sA.addToScope(p.second, p.first); //getting name, type
     }
-
-    sA.addTofScope(name, decT);
-
-    sA.inFunction();
 
     //checking body
     std::vector<Statement*> b = node->body;
