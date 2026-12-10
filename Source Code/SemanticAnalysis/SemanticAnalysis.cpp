@@ -258,7 +258,7 @@ std::string TtoString(TokenType t) {
         return "word";
     }
     else if(t == TokenType::BoolValue) {
-        return "boolean";
+        return "bool";
     }
     return "";
 }
@@ -301,7 +301,7 @@ std::string BEString(BinaryExpression* b, SemAnalysis& sA){
     else if(UnaryExpression* l = dynamic_cast<UnaryExpression*>(b->left)){
         std::string op = l->op;
         if(op == "not") {
-            lType = "boolean";
+            lType = "bool";
         }
         else {
             lType = "number";
@@ -333,7 +333,7 @@ std::string BEString(BinaryExpression* b, SemAnalysis& sA){
     else if(UnaryExpression* r = dynamic_cast<UnaryExpression*>(b->left)){
         std::string op = r->op;
         if(op == "not") {
-            rType = "boolean";
+            rType = "bool";
         }
         else {
             rType = "number";
@@ -414,7 +414,7 @@ bool bExpCheck(BinaryExpression* b, SemAnalysis& sA){
     else if(UnaryExpression* l = dynamic_cast<UnaryExpression*>(b->left)){
         std::string op = l->op;
         if(op == "not") {
-            lType = "boolean";
+            lType = "bool";
         }
         else {
             lType = "number";
@@ -447,7 +447,7 @@ bool bExpCheck(BinaryExpression* b, SemAnalysis& sA){
     else if(UnaryExpression* r = dynamic_cast<UnaryExpression*>(b->left)){
         std::string op = r->op;
         if(op == "not") {
-            rType = "boolean";
+            rType = "bool";
         }
         else {
             rType = "number";
@@ -549,7 +549,7 @@ bool ExpVarCheck(Expression* exp, SemAnalysis& sA, std::string decT) {
         std::string op = bE->op;
 
         if(op == "not") {
-            if(decT != "boolean") {
+            if(decT != "bool") {
                 sA.evE5();
                 return false;
             }
@@ -620,7 +620,7 @@ bool ExpCheck(Expression* exp, SemAnalysis& sA) {
         else if(compareTType("word", actT)) {
             return true;
         }
-        else if(compareTType("boolean", actT)) {
+        else if(compareTType("bool", actT)) {
             return true;
         }
         sA.eE1();
@@ -669,7 +669,7 @@ bool ExpCheck(Expression* exp, SemAnalysis& sA) {
         else if("word" == fScope[n]){
             return true;
         }
-        else if("boolean" == fScope[n]){
+        else if("bool" == fScope[n]){
             return true;
         }
         else if("void" == fScope[n]){
@@ -689,7 +689,7 @@ bool ExpCheck(Expression* exp, SemAnalysis& sA) {
         if("decimal" == type) {}
         else if("number" == type) {}
         else if("word" == type) {}
-        else if("boolean" != type) {sA.eE8(type); return false;}
+        else if("bool" != type) {sA.eE8(type); return false;}
 
         //return ExpVarCheck(aE->index, sA, "number");
         if(ExpVarCheck(aE->index, sA, "number")){
@@ -731,7 +731,7 @@ bool ifState(IfStatement* node, SemAnalysis& sA) {
     //compare if statement
     Expression* e = node->condition;
 
-    if(!ExpVarCheck(e, sA, "boolean")){
+    if(!ExpVarCheck(e, sA, "bool")){
         sA.ISExError();
         return sA.Analysis();
     }
@@ -748,7 +748,7 @@ bool whileLp(WhileLoop* node, SemAnalysis& sA) {
     Expression* e = node->condition;
 
     //compare while statement
-    if(!ExpVarCheck(e, sA, "boolean")){
+    if(!ExpVarCheck(e, sA, "bool")){
         sA.WLExError();
         return sA.Analysis();
     }
