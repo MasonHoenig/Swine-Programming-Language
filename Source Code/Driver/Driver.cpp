@@ -25,13 +25,15 @@ int RunCompiler(const std::string& inputPath)
         if (!ast) {
             throw std::runtime_error("Parser returned empty AST.");
         }
-        std::cout << "[SUCCESS] Parser completed.\n";
+        else {
+            std::cout << "[SUCCESS] Parser completed.\n";
+        }
 
         // 3. Run Semantic Analysis
         Program* program = dynamic_cast<Program*>(ast);
 
         if (!program) {
-            throw std::runtime_error("Root node is not a Program.");
+            throw std::runtime_error("[ERROR] Root node is not a Program.");
         }
 
         SemAnalysis sA(program);
@@ -40,9 +42,11 @@ int RunCompiler(const std::string& inputPath)
             for (const std::string& message : sA.getErrorMessages()) {
                 std::cerr << message << "\n";
             }
+            throw std::runtime_error("[ERROR] Source code has errors");
         }
-
-        std::cout << "[SUCCESS] Semantic analysis completed.\n";
+        else {
+            std::cout << "[SUCCESS] Semantic analysis completed.\n";
+        }
 
         // 4. Run Code Generator
 
