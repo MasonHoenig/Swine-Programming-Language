@@ -40,7 +40,6 @@ bool SemTests(std::vector<Statement*> node, SemAnalysis& sA){
         }
         else if(FunctionDeclaration* fD = dynamic_cast<FunctionDeclaration*>(s))
         {
-            sA.inFunction();
             if(!FunctionDec(fD, sA)) {sA.outFunction(); return false;}
             sA.outFunction();
         }
@@ -122,7 +121,6 @@ bool SemTests(std::vector<Statement*> node, SemAnalysis& sA){
         }
         else if(NodeDeclaration* nD = dynamic_cast<NodeDeclaration*>(s))
         {
-            sA.inNode();
             if(!nodeDec(nD, sA)) {sA.outNode(); return false;}
             sA.outNode();
         }
@@ -297,6 +295,9 @@ std::string BEString(BinaryExpression* b, SemAnalysis& sA){
         if(lType == "false"){
             return "false";
         }
+        if(lType == "true"){
+            return "true";
+        }
     }
     else if(UnaryExpression* l = dynamic_cast<UnaryExpression*>(b->left)){
         std::string op = l->op;
@@ -308,8 +309,7 @@ std::string BEString(BinaryExpression* b, SemAnalysis& sA){
         }
     }
     else if(FunctionCallExpression* l = dynamic_cast<FunctionCallExpression*>(b->left)){
-        if(fScopeCheck(l->functionName, fScope)) {return nullptr;}
-        lType = fScope[l->functionName];
+        return "true";
     }
     else if(ArrayAccessExpression* l = dynamic_cast<ArrayAccessExpression*>(b->left)){
         if(scopeCheck(l->arrayName, scope)) {return nullptr;}
@@ -329,6 +329,9 @@ std::string BEString(BinaryExpression* b, SemAnalysis& sA){
         if(rType == "false"){
             return "false";
         }
+        if(lType == "true"){
+            return "true";
+        }
     }
     else if(UnaryExpression* r = dynamic_cast<UnaryExpression*>(b->left)){
         std::string op = r->op;
@@ -340,8 +343,7 @@ std::string BEString(BinaryExpression* b, SemAnalysis& sA){
         }
     }
     else if(FunctionCallExpression* r = dynamic_cast<FunctionCallExpression*>(b->left)){
-        if(fScopeCheck(r->functionName, fScope)) {return nullptr;}
-        lType = fScope[r->functionName];
+        return "true";
     }
     else if(ArrayAccessExpression* r = dynamic_cast<ArrayAccessExpression*>(b->left)){
         if(scopeCheck(r->arrayName, scope)) {return nullptr;}
@@ -370,7 +372,7 @@ std::string BEString(BinaryExpression* b, SemAnalysis& sA){
                 return lType;
             }
             else{
-                
+                return "false";
             }
         }
         else{
@@ -410,6 +412,9 @@ bool bExpCheck(BinaryExpression* b, SemAnalysis& sA){
             sA.bE2();
             return false;
         }
+        if(lType == "true"){
+            return true;
+        }
     }
     else if(UnaryExpression* l = dynamic_cast<UnaryExpression*>(b->left)){
         std::string op = l->op;
@@ -421,8 +426,7 @@ bool bExpCheck(BinaryExpression* b, SemAnalysis& sA){
         }
     }
     else if(FunctionCallExpression* l = dynamic_cast<FunctionCallExpression*>(b->left)){
-        if(fScopeCheck(l->functionName, fScope)) {sA.bE3(); return false;}
-        lType = fScope[l->functionName];
+        return true;
     }
     else if(ArrayAccessExpression* l = dynamic_cast<ArrayAccessExpression*>(b->left)){
         if(scopeCheck(l->arrayName, scope)) {sA.bE4(); return false;}
@@ -443,6 +447,9 @@ bool bExpCheck(BinaryExpression* b, SemAnalysis& sA){
             sA.bE6();
             return false;
         }
+        if(rType == "true"){
+            return true;
+        }
     }
     else if(UnaryExpression* r = dynamic_cast<UnaryExpression*>(b->left)){
         std::string op = r->op;
@@ -454,8 +461,7 @@ bool bExpCheck(BinaryExpression* b, SemAnalysis& sA){
         }
     }
     else if(FunctionCallExpression* r = dynamic_cast<FunctionCallExpression*>(b->left)){
-        if(fScopeCheck(r->functionName, fScope)) {sA.bE7(); return false;}
-        lType = fScope[r->functionName];
+        return true;
     }
     else if(ArrayAccessExpression* r = dynamic_cast<ArrayAccessExpression*>(b->left)){
         if(scopeCheck(r->arrayName, scope)) {sA.bE8(); return false;}
@@ -572,16 +578,7 @@ bool ExpVarCheck(Expression* exp, SemAnalysis& sA, std::string decT) {
     }
     else if(FunctionCallExpression* fE = dynamic_cast<FunctionCallExpression*>(exp))
     {
-        std::string n = fE->functionName;
-
-        if(fScopeCheck(n, fScope)) {sA.evE8(); return false;} 
-
-        if(decT == fScope[n])
-        {
-            return true;
-        }
-        sA.evE9();
-        return false;
+        return true;
     }
     else if(ArrayAccessExpression* aE = dynamic_cast<ArrayAccessExpression*>(exp))
     {
@@ -656,27 +653,7 @@ bool ExpCheck(Expression* exp, SemAnalysis& sA) {
     }
     else if(FunctionCallExpression* fE = dynamic_cast<FunctionCallExpression*>(exp))
     {
-        std::string n = fE->functionName;
-
-        if(fScopeCheck(n, fScope)) {sA.eE5(); return false;} 
-
-        if("decimal" == fScope[n]){
-            return true;
-        }
-        else if("number" == fScope[n]){
-            return true;
-        }
-        else if("word" == fScope[n]){
-            return true;
-        }
-        else if("bool" == fScope[n]){
-            return true;
-        }
-        else if("void" == fScope[n]){
-            return true;
-        }
-        sA.eE6();
-        return false;
+        return true;
     }
     else if(ArrayAccessExpression* aE = dynamic_cast<ArrayAccessExpression*>(exp))
     {
@@ -811,6 +788,8 @@ bool FunctionDec(FunctionDeclaration* node, SemAnalysis& sA) {
 
     sA.addTofScope(name, decT);
 
+    sA.inFunction();
+
     //checking body
     std::vector<Statement*> b = node->body;
 
@@ -908,12 +887,6 @@ bool ReadState(ReadStatement* node, SemAnalysis& sA) {
 
 // ---Swine Specific---
 bool GotoState(GotoStatement* node, SemAnalysis& sA) {
-    std::string name = node->destinationNode;
-
-    if(allScopeCheck(sA, name)){
-        sA.GTScError();
-        return false;
-    }
     return true;
 }
 
@@ -941,6 +914,8 @@ bool nodeDec(NodeDeclaration* node, SemAnalysis& sA) {
     if(!allScopeCheck(sA, name)){sA.NScError(); return false;}
 
     sA.addTonScope(name);
+
+    sA.inNode();
 
     //compare body
     std::vector<Statement*> b = node->body;
