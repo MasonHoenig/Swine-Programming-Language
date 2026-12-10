@@ -276,9 +276,9 @@ bool compareTType(std::string dT, TokenType aT) {
 //This runs when their is another BinaryExpression called in a BinaryExpression
 //gets the String of the type that is in the Expression, returns "False" if Variables aren't the same
 std::string BEString(BinaryExpression* b, SemAnalysis& sA){
-    TokenType lTType;
+    TokenType lTType = TokenType::UNKNOWN;
     std::string lType;
-    TokenType rTType;
+    TokenType rTType = TokenType::UNKNOWN;
     std::string rType;
 
     std::stack<std::unordered_map<std::string, std::string>> scope = sA.getScope();
@@ -387,9 +387,9 @@ std::string BEString(BinaryExpression* b, SemAnalysis& sA){
 
 //Checking to see if the left and right sides are the same variable
 bool bExpCheck(BinaryExpression* b, SemAnalysis& sA){
-    TokenType lTType;
+    TokenType lTType = TokenType::UNKNOWN;
     std::string lType;
-    TokenType rTType;
+    TokenType rTType = TokenType::UNKNOWN;
     std::string rType;
 
     std::stack<std::unordered_map<std::string, std::string>> scope = sA.getScope();
