@@ -165,6 +165,14 @@ bool scopeCheck(std::string name, std::stack<std::unordered_map<std::string, std
     return true;
 }
 
+bool singleScopeCheck(std::string name, std::stack<std::unordered_map<std::string, std::string>> scope) {
+    std::unordered_map<std::string, std::string> sMap = scope.top();
+    if(sMap.count(name)){
+        return false;
+    }
+    return true;
+}
+
 //checking function scope if a function exists
 bool fScopeCheck(std::string name, std::unordered_map<std::string, std::string> fScope){
     if(fScope.count(name)){
@@ -223,7 +231,7 @@ bool allScopeCheck(SemAnalysis sA, std::string name) {
     std::unordered_map<std::string, std::string> F = sA.getfScope();
     std::vector<std::string> N = sA.getnScope();
 
-    if(!scopeCheck(name, S)) {return false;}
+    if(!singleScopeCheck(name, S)) {return false;}
     if(!fScopeCheck(name, F)) {return false;}
     if(!nScopeCheck(name, N)) {return false;}
     return true;
