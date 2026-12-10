@@ -191,8 +191,9 @@ class SemAnalysis {
             fMessage.push_back("lType and rType compared and returned false!");
         }
 
-        void bE10(){
-            fMessage.push_back("lType and right Token Type compared and returned false!");
+        void bE10(std::string type, std::string Tt){
+            std::string error = "lType and right Token Type compared and returned false! type: " + type + "TokenType: " + Tt;
+            fMessage.push_back(error);
         }   
 
         void bE11(){
@@ -285,7 +286,8 @@ class SemAnalysis {
         }
 
         void eE8(std::string t){
-            fMessage.push_back("ArrayAccessExpression: type in the scope isn't a decimal, number, word, or boolean! type: " + t);
+            std::string error = "ArrayAccessExpression: type in the scope isn't a decimal, number, word, or boolean! type: " + t;
+            fMessage.push_back(error);
         }
 
         void eE9(){

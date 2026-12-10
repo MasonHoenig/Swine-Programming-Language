@@ -477,7 +477,8 @@ bool bExpCheck(BinaryExpression* b, SemAnalysis& sA){
                 return true;
             }
             else{
-                sA.bE10();
+                std::string Ttype = TtoString(rTType);
+                sA.bE10(lType, Ttype);
                 return false;
             }
         }
