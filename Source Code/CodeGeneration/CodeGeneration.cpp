@@ -109,7 +109,12 @@ std::string generateStatement(const Statement* statement, int indent) {
         {
             if (i > 0) 
                 output += ", ";
-            output += generateExpression(arrState->elements[i]);
+            if (arrState->varType == "word") {
+                output += "\"" + generateExpression(arrState->elements[i]) + "\"";
+            }
+            else {
+                output += generateExpression(arrState->elements[i]);
+            }
         }
 		
         output += "};\n";
