@@ -686,7 +686,7 @@ bool ExpCheck(Expression* exp, SemAnalysis& sA) {
         if("decimal" == type) {}
         else if("number" == type) {}
         else if("word" == type) {}
-        else if("boolean" != type) {sA.eE8(); return false;}
+        else if("boolean" != type) {sA.eE8(type); return false;}
 
         //return ExpVarCheck(aE->index, sA, "number");
         if(ExpVarCheck(aE->index, sA, "number")){

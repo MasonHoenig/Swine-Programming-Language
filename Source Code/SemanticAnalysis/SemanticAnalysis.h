@@ -284,8 +284,8 @@ class SemAnalysis {
             fMessage.push_back("ArrayAccessExpression: all scope check ran and returned false!");
         }
 
-        void eE8(){
-            fMessage.push_back("ArrayAccessExpression: type in the scope isn't a decimal, number, word, or boolean!");
+        void eE8(std::string t){
+            fMessage.push_back("ArrayAccessExpression: type in the scope isn't a decimal, number, word, or boolean! type: " + t);
         }
 
         void eE9(){
