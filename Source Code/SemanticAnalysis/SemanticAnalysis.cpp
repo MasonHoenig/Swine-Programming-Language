@@ -231,6 +231,17 @@ bool allScopeCheck(SemAnalysis sA, std::string name) {
     std::unordered_map<std::string, std::string> F = sA.getfScope();
     std::vector<std::string> N = sA.getnScope();
 
+    if(!scopeCheck(name, S)) {return false;}
+    if(!fScopeCheck(name, F)) {return false;}
+    if(!nScopeCheck(name, N)) {return false;}
+    return true;
+}
+
+bool singleAllScopeCheck(SemAnalysis sA, std::string name) {
+    std::stack<std::unordered_map<std::string, std::string>> S = sA.getScope();
+    std::unordered_map<std::string, std::string> F = sA.getfScope();
+    std::vector<std::string> N = sA.getnScope();
+
     if(!singleScopeCheck(name, S)) {return false;}
     if(!fScopeCheck(name, F)) {return false;}
     if(!nScopeCheck(name, N)) {return false;}
@@ -790,7 +801,7 @@ bool FunctionDec(FunctionDeclaration* node, SemAnalysis& sA) {
 
     for(int i = 0; i < params.size();i++){
         std::pair<std::string, std::string> p = params[i];
-        if(!allScopeCheck(sA, p.second)) {
+        if(!singleAllScopeCheck(sA, p.second)) {
             sA.FDpScError();
             return false;
         }
