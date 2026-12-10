@@ -109,7 +109,12 @@ std::string generateStatement(const Statement* statement, int indent) {
         {
             if (i > 0) 
                 output += ", ";
-            output += generateExpression(arrState->elements[i]);
+            if (arrState->varType == "word") {
+                output += "\"" + generateExpression(arrState->elements[i]) + "\"";
+            }
+            else {
+                output += generateExpression(arrState->elements[i]);
+            }
         }
 		
         output += "};\n";
@@ -336,7 +341,7 @@ std::string generateSwineSpecific (const Statement* statement, int indent) {
 
 // Generates all Node and function declarations so they can be called before their definitions.
 std::string generateDeclarations(const std::vector<Statement*>& statements) {
-    std::string output = "// Forward declarations\n";
+    std::string output = "";
     for (const Statement* statement : statements) {
         if (const NodeDeclaration* nodeDec = dynamic_cast<const NodeDeclaration*>(statement)) {
             output += "void " + nodeDec->nodeName + "();\n";

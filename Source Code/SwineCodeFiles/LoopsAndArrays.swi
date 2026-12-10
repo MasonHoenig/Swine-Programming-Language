@@ -1,0 +1,26 @@
+function void start() {
+    array number scores[4] = [10, 20, 30, 40];
+    array word labels[3] = ["alpha", "beta", "gamma"];
+    array bool flags[3] = [true, false, true];
+
+    variable number i = 0;
+    while (i < 4) {
+        print(scores[i]);
+        i = i + 1;
+    }
+
+    for (variable number j = 0, j < 3, j = j + 1) {
+        print(labels[j]);
+    }
+
+    for (variable number k = 0, k < 3, k = k + 1) {
+        if (flags[k] == true) {
+            print("Flag active at index:");
+            print(k);
+        }
+        else {
+            print("Flag inactive at index:");
+            print(k);
+        }
+    }
+}
