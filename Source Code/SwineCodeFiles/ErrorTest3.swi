@@ -1,0 +1,6 @@
+function void start() {
+	variable number x = 0;
+	variable number z = x + y;
+
+	print(z);
+}
