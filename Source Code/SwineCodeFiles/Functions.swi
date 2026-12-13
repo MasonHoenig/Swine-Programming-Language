@@ -3,13 +3,19 @@ function void start() {
 
     variable number x = 0;
     variable number y = 0;
+
     print("Enter your first number: ");
     read(x);
     print("Enter your second number: ");
     read(y);
 
+    print("Addition: ");
     print(AddNumbers(x, y));
+
+    print("Subtraction: ");
     print(SubtractNumbers(x, y));
+
+    print("Multiplication: ");
     print(MultiplyNumbers(x, y));
 }
 
