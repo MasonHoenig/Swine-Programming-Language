@@ -1,6 +1,9 @@
 function void start() {
-	variable number x = 0;
-	variable number z = x + y;
+	OptionSet {
+		Option("Go to the house") -> Goto House;	// can't call OptionSet outside of a node
+	}
+}
 
-	print(z);
+Node House {
+	Print("Welcome to the house.");
 }
